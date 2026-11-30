@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setting & Admin — WAWANCELLCOMP</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-main: #07090d;
+      --bg-panel: #0f141e;
+      --bg-card: #141b28;
+      --bg-input: #0b1018;
+      --gold: #c9a45c;
+      --gold-light: #e2c588;
+      --text: #f3f4f6;
+      --muted: #98a4b7;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(201, 164, 92, 0.35);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    button, input, select, textarea { font-family: inherit; font-size: 0.9rem; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 0.85rem;
+      transition: all 0.2s ease; white-space: nowrap;
+    }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #101318; }
+    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-outline { border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: var(--text); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold-light); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; }
+    .btn-block { width: 100%; }
+
+    /* Login Gate */
+    .login-wrapper {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 20%, rgba(201,164,92,0.16), transparent 50%), var(--bg-main);
+    }
+    .login-card {
+      width: min(430px, 100%);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 34px 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .login-brand {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+    }
+    .login-brand img {
+      width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-gold);
+    }
+    .login-brand h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; line-height: 1.1;
+    }
+    .login-brand p { font-size: 0.78rem; color: var(--gold-light); letter-spacing: 0.12em; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px;
+    }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+      transition: border-color 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--gold);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    /* App Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .side-brand {
+      display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .side-brand img {
+      width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-gold);
+    }
+    .side-brand strong { display: block; font-size: 0.9rem; letter-spacing: 0.08em; }
+    .side-brand span { font-size: 0.7rem; color: var(--gold-light); }
+
+    .side-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+    .nav-tab {
+      display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-radius: 12px;
+      font-size: 0.86rem; font-weight: 500; color: var(--muted); text-align: left;
+      transition: all 0.2s ease;
+    }
+    .nav-tab svg { width: 18px; height: 18px; }
+    .nav-tab:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-tab.active {
+      background: rgba(201, 164, 92, 0.14); color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+    }
+    .badge-count {
+      margin-left: auto; background: var(--gold); color: #101318;
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    }
+
+    .side-footer {
+      border-top: 1px solid var(--border); padding-top: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .admin-email-label {
+      font-size: 0.74rem; color: var(--muted); padding: 0 6px; word-break: break-all;
+    }
+
+    /* Main Content */
+    .main-area {
+      padding: 28px 34px 64px;
+      max-width: 1200px;
+      width: 100%;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 16px; padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--border);
+    }
+    .topbar h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; line-height: 1.1;
+    }
+    .topbar p { font-size: 0.85rem; color: var(--muted); }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Cards & Lists */
+    .panel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+    .panel-card-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .panel-card-header h3 { font-size: 1.05rem; color: var(--gold-light); }
+
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 14px; padding: 15px 16px; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .item-meta { flex: 1; min-width: 220px; }
+    .item-meta strong { display: block; font-size: 0.94rem; color: #fff; }
+    .item-meta small { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .pill-tag {
+      display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 999px; background: rgba(201,164,92,0.16); color: var(--gold-light);
+      margin-right: 6px;
+    }
+    .inline-price-box {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .inline-price-box input { width: 130px; padding: 7px 10px; font-weight: 600; color: var(--gold-light); }
+
+    .logo-preview-row {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .logo-preview-row img {
+      width: 68px; height: 68px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border-gold);
+      background: #000;
+    }
+
+    /* Tickets */
+    .ticket-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .ticket-top {
+      display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;
+      gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .ticket-code { font-size: 1.05rem; font-weight: 700; color: var(--gold-light); letter-spacing: 0.06em; }
+    .ticket-details {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 0.82rem; margin-bottom: 14px;
+    }
+    .ticket-details span { display: block; font-size: 0.7rem; color: var(--muted); }
+    .ticket-controls {
+      display: grid; grid-template-columns: 180px 160px 1fr auto; gap: 10px; align-items: center;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed; bottom: 20px; right: 20px; z-index: 999;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      padding: 12px 18px; border-radius: 10px; background: #162131; color: #fff;
+      border-left: 4px solid var(--gold); box-shadow: 0 12px 30px rgba(0,0,0,0.45); font-size: 0.85rem;
+    }
+    .toast.ok { border-left-color: var(--success); }
+    .toast.err { border-left-color: var(--danger); }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .side-nav { flex-direction: row; flex-wrap: wrap; }
+      .main-area { padding: 20px 16px 48px; }
+      .grid-2, .grid-3, .ticket-details, .ticket-controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN GATE (FIREBASE AUTH) ================= -->
+  <section class="login-wrapper" id="loginGate">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="logo.jpg" alt="WAWANCELLCOMP" />
+        <div>
+          <h1>Admin Setting</h1>
+          <p>WAWANCELLCOMP.MY.ID</p>
+        </div>
+      </div>
+
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:20px;">
+        Masuk menggunakan akun Admin <strong>Firebase Authentication</strong> untuk mengatur harga, katalog produk, tampilan website, dan status order.
+      </p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email Admin</label>
+          <input type="email" id="loginEmail" placeholder="wawancellcomp@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Kata Sandi</label>
+          <input type="password" id="loginPass" placeholder="••••••••" required />
+        </div>
+        <p id="loginError" style="color:#f87171;font-size:0.8rem;margin-bottom:12px;" class="hidden"></p>
+        <button type="submit" class="btn btn-gold btn-block" id="loginSubmitBtn">
+          <i data-lucide="lock"></i> Masuk ke Panel Setting
+        </button>
+      </form>
+
+      <div style="margin-top:18px;text-align:center;">
+        <a href="index.html" style="font-size:0.8rem;color:var(--gold-light);text-decoration:underline;">← Kembali ke Halaman Utama</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN ADMIN SHELL ================= -->
+  <div class="app-shell hidden" id="adminApp">
+    <aside class="sidebar">
+      <div>
+        <div class="side-brand">
+          <img src="logo.jpg" alt="Logo" id="sideLogo" />
+          <div>
+            <strong>WAWANCELLCOMP</strong>
+            <span>Panel Setting Live</span>
+          </div>
+        </div>
+
+        <nav class="side-nav">
+          <button type="button" class="nav-tab active" data-tab="tab-general">
+            <i data-lucide="sliders-horizontal"></i> Umum &amp; Hero
+          </button>
+          <button type="button" class="nav-tab" data-tab="tab-catalog">
+            <i data-lucide="shopping-bag"></i> Katalog &amp; Harga
+            <span class="badge-count" id="countCatalog">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="tab-bundles">
+            <i data-lucide="package"></i> Paket Bundling
+            <span class="badge-count" id="countBundles">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="tab-content">
+            <i data-lucide="message-square-quote"></i> Testimoni &amp; FAQ
+          </button>
+          <button type="button" class="nav-tab" data-tab="tab-tickets">
+            <i data-lucide="ticket"></i> Order &amp; Servis Masuk
+            <span class="badge-count" id="countTickets">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="side-footer">
+        <span class="admin-email-label" id="adminEmailLabel">admin</span>
+        <a href="index.html" target="_blank" class="btn btn-outline btn-sm btn-block">
+          <i data-lucide="external-link"></i> Lihat Website Live
+        </a>
+        <button type="button" class="btn btn-danger btn-sm btn-block" id="logoutBtn">
+          <i data-lucide="log-out"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <div>
+          <h2 id="pageHeading">Pengaturan Umum &amp; Hero</h2>
+          <p id="pageSubheading">Setiap perubahan yang disimpan akan langsung tampil di wawancellcomp.my.id.</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="seedDefaultBtn" title="Isi data awal ke Firebase jika database masih kosong">
+            <i data-lucide="database-backup"></i> Isi Data Awal ke Firebase
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== TAB 1: UMUM & HERO ========== -->
+      <section id="tab-general" class="tab-section">
+        <form id="configForm">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h3>Identitas Toko, Logo &amp; Kontak</h3>
+            </div>
+
+            <div class="form-group">
+              <label>Logo Website (Upload ke Cloudinary atau pakai logo.jpg)</label>
+              <div class="logo-preview-row">
+                <img src="logo.jpg" alt="Preview Logo" id="cfgLogoPreview" />
+                <div style="flex:1;min-width:220px;">
+                  <input type="text" id="cfgLogoUrl" placeholder="logo.jpg atau https://res.cloudinary.com/..." style="margin-bottom:8px;" />
+                  <input type="file" id="cfgLogoUpload" accept="image/*" style="font-size:0.8rem;" />
+                  <small id="logoUploadStatus" style="display:block;color:var(--gold-light);margin-top:4px;"></small>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="cfgBrandName">Nama Brand</label>
+                <input type="text" id="cfgBrandName" required />
+              </div>
+              <div class="form-group">
+                <label for="cfgBrandSub">Sub-Judul Brand (Navbar)</label>
+                <input type="text" id="cfgBrandSub" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="cfgWaNumber">Nomor WhatsApp (Format 628xxx)</label>
+                <input type="text" id="cfgWaNumber" required />
+              </div>
+              <div class="form-group">
+                <label for="cfgWaDisplay">Nomor WhatsApp Tampil</label>
+                <input type="text" id="cfgWaDisplay" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="cfgEmail">Email Toko</label>
+                <input type="email" id="cfgEmail" required />
+              </div>
+              <div class="form-group">
+                <label for="cfgStudioUrl">Link Redirect Studio Foto</label>
+                <input type="url" id="cfgStudioUrl" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="cfgAddress">Alamat Lengkap Toko</label>
+                <input type="text" id="cfgAddress" required />
+              </div>
+              <div class="form-group">
+                <label for="cfgHours">Jam Operasional</label>
+                <input type="text" id="cfgHours" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h3>Teks Hero Section &amp; Status Workshop</h3>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="cfgHeroBadge">Label Atas Hero (Badge)</label>
+                <input type="text" id="cfgHeroBadge" required />
+              </div>
+              <div class="form-group">
+                <label for="cfgBookingStatus">Status Antrean Service (mis: Menerima Booking)</label>
+                <input type="text" id="cfgBookingStatus" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cfgHeroTitle">Judul Utama Hero (mendukung tag &lt;br /&gt; dan &lt;em&gt;)</label>
+              <input type="text" id="cfgHeroTitle" required />
+            </div>
+
+            <div class="form-group">
+              <label for="cfgHeroSubtitle">Deskripsi Subjudul Hero</label>
+              <textarea id="cfgHeroSubtitle" rows="3" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-gold">
+              <i data-lucide="save"></i> Simpan Pengaturan Umum &amp; Hero
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ========== TAB 2: KATALOG & HARGA ========== -->
+      <section id="tab-catalog" class="tab-section hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3 id="catFormTitle">Tambah Produk / Jasa Baru</h3>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="catCancelEditBtn">Batal Edit</button>
+          </div>
+
+          <form id="catalogForm">
+            <input type="hidden" id="catEditId" />
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="catName">Nama Produk / Jasa *</label>
+                <input type="text" id="catName" placeholder="Contoh: SSD NVMe 512GB / Logitech MK270" required />
+              </div>
+              <div class="form-group">
+                <label for="catCategory">Kategori *</label>
+                <select id="catCategory" required>
+                  <option value="service">Service PC/Laptop</option>
+                  <option value="sparepart">Sparepart &amp; Logitech</option>
+                  <option value="percetakan">Percetakan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="catBrand">Merek / Badge *</label>
+                <input type="text" id="catBrand" placeholder="Contoh: Logitech / Bergaransi / Outdoor" required />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="catPrice">Harga (Rp) *</label>
+                <input type="number" id="catPrice" min="0" step="1000" placeholder="265000" required />
+              </div>
+              <div class="form-group">
+                <label for="catUnit">Satuan *</label>
+                <input type="text" id="catUnit" placeholder="/ pcs, / unit, / meter, / set" required />
+              </div>
+              <div class="form-group">
+                <label for="catIcon">Ikon Tampilan</label>
+                <select id="catIcon">
+                  <option value="laptop">Laptop (Service)</option>
+                  <option value="wrench">Kunci Pas (Reparasi)</option>
+                  <option value="fan">Kipas (Cooling)</option>
+                  <option value="hard-drive">SSD / Hardisk</option>
+                  <option value="database">HDD Storage</option>
+                  <option value="memory-stick">RAM</option>
+                  <option value="keyboard">Keyboard Wireless (Logitech)</option>
+                  <option value="mouse">Mouse Wireless (Logitech)</option>
+                  <option value="file-text">Dokumen / Skripsi</option>
+                  <option value="flag">Spanduk</option>
+                  <option value="panel-top">Banner / X-Banner</option>
+                  <option value="image">Cetak Foto</option>
+                  <option value="award">Sertifikat / Piagam</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="catDesc">Deskripsi Singkat *</label>
+              <textarea id="catDesc" rows="2" placeholder="Jelaskan keunggulan produk atau layanan..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-gold" id="catSubmitBtn">
+              <i data-lucide="plus-circle"></i> Simpan ke Katalog
+            </button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3>Daftar Produk &amp; Edit Harga Cepat</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="catFilterAdmin" style="width:auto;padding:7px 12px;">
+                <option value="all">Semua Kategori</option>
+                <option value="service">Service PC/Laptop</option>
+                <option value="sparepart">Sparepart &amp; Logitech</option>
+                <option value="percetakan">Percetakan</option>
+              </select>
+              <button type="button" class="btn btn-gold btn-sm" id="saveAllPricesBtn">
+                <i data-lucide="save"></i> Simpan Semua Harga
+              </button>
+            </div>
+          </div>
+          <div id="catalogAdminList"></div>
+        </div>
+      </section>
+
+      <!-- ========== TAB 3: PAKET BUNDLING ========== -->
+      <section id="tab-bundles" class="tab-section hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3 id="bndFormTitle">Tambah Paket Bundling</h3>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="bndCancelEditBtn">Batal Edit</button>
+          </div>
+
+          <form id="bundleForm">
+            <input type="hidden" id="bndEditId" />
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="bndTitle">Nama Paket *</label>
+                <input type="text" id="bndTitle" placeholder="Contoh: Paket Laptop Ngebut" required />
+              </div>
+              <div class="form-group">
+                <label for="bndBadge">Label Badge *</label>
+                <input type="text" id="bndBadge" placeholder="PALING POPULER / HEMAT" required />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="bndOldPrice">Harga Normal / Coret (Rp) *</label>
+                <input type="number" id="bndOldPrice" min="0" step="1000" required />
+              </div>
+              <div class="form-group">
+                <label for="bndPrice">Harga Promo Paket (Rp) *</label>
+                <input type="number" id="bndPrice" min="0" step="1000" required />
+              </div>
+              <div class="form-group">
+                <label for="bndFeatured">Sorotan Utama?</label>
+                <select id="bndFeatured">
+                  <option value="false">Normal</option>
+                  <option value="true">Ya (Kartu Emas Featured)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bndDesc">Deskripsi Singkat Paket *</label>
+              <input type="text" id="bndDesc" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bndItems">Daftar Isi Paket (pisahkan dengan baris baru / Enter) *</label>
+              <textarea id="bndItems" rows="3" placeholder="SSD 256GB + Pasang&#10;Instal Ulang OS&#10;Cleaning Kipas" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-gold">
+              <i data-lucide="save"></i> Simpan Paket Bundling
+            </button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3>Daftar Paket Bundling Aktif</h3>
+          </div>
+          <div id="bundleAdminList"></div>
+        </div>
+      </section>
+
+      <!-- ========== TAB 4: TESTIMONI & FAQ ========== -->
+      <section id="tab-content" class="tab-section hidden">
+        <div class="grid-2">
+          <!-- Testimoni -->
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h3>Tambah Testimoni Pelanggan</h3>
+            </div>
+            <form id="testiForm">
+              <div class="form-group">
+                <label for="tName">Nama Pelanggan *</label>
+                <input type="text" id="tName" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="tService">Layanan yang Dipakai *</label>
+                  <input type="text" id="tService" placeholder="Upgrade SSD / Spanduk" required />
+                </div>
+                <div class="form-group">
+                  <label for="tRating">Bintang (1–5)</label>
+                  <select id="tRating">
+                    <option value="5">★★★★★ (5)</option>
+                    <option value="4">★★★★☆ (4)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tText">Isi Testimoni *</label>
+                <textarea id="tText" rows="2" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold btn-sm">Tambah Testimoni</button>
+            </form>
+            <div id="testiAdminList" style="margin-top:18px;"></div>
+          </div>
+
+          <!-- FAQ -->
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h3>Tambah Pertanyaan Umum (FAQ)</h3>
+            </div>
+            <form id="faqForm">
+              <div class="form-group">
+                <label for="fQuestion">Pertanyaan *</label>
+                <input type="text" id="fQuestion" required />
+              </div>
+              <div class="form-group">
+                <label for="fAnswer">Jawaban *</label>
+                <textarea id="fAnswer" rows="3" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold btn-sm">Tambah FAQ</button>
+            </form>
+            <div id="faqAdminList" style="margin-top:18px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== TAB 5: ORDER & SERVIS MASUK ========== -->
+      <section id="tab-tickets" class="tab-section hidden">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <h3>Daftar Tiket Booking Servis, Cetak &amp; Checkout</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="ticketFilterStatus" style="width:auto;padding:7px 12px;">
+                <option value="all">Semua Status</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Dicek Teknisi">Dicek Teknisi</option>
+                <option value="Dalam Proses">Dalam Proses</option>
+                <option value="Selesai / Siap Diambil">Selesai / Siap Diambil</option>
+                <option value="Dibatalkan">Dibatalkan</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshTicketsBtn">
+                <i data-lucide="refresh-cw"></i> Muat Ulang
+              </button>
+            </div>
+          </div>
+          <div id="ticketsAdminList">
+            <p style="color:var(--muted);font-size:0.86rem;">Memuat data tiket...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set,
+      update,
+      remove,
+      child
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdM-1ziZLq2r8P1qpgHM763ke8GUPitvw",
+      authDomain: "dasborusaha.firebaseapp.com",
+      databaseURL: "https://dasborusaha-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "dasborusaha",
+      storageBucket: "dasborusaha.firebasestorage.app",
+      messagingSenderId: "427165972600",
+      appId: "1:427165972600:web:a0731cbf737717d567558d",
+      measurementId: "G-TL37HXZ834"
+    };
+
+    const CLOUDINARY_CONFIG = {
+      cloudName: "y2k0oqrl",
+      uploadPreset: "photobooth"
+    };
+
+    const DB_ROOT = "wawancellcomp";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // Data Bawaan untuk Inisialisasi Pertama Kali
+    const DEFAULT_DATA = {
+      config: {
+        brandName: "WAWANCELLCOMP",
+        brandSub: "REPARASI • CETAK • STUDIO",
+        logoUrl: "logo.jpg",
+        waNumber: "6282211882667",
+        waDisplay: "0822-1188-2667",
+        email: "Wawancellcomp@gmail.com",
+        address: "Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara",
+        hours: "Buka: Senin – Sabtu • 08.00 – 21.00 WIB",
+        studioUrl: "https://photobooth.wawancellcomp.my.id",
+        heroBadge: "WAWANCELLCOMP • SEI KAMAH II",
+        heroTitle: "Presisi dalam perbaikan.<br /><em>Sempurna</em> dalam setiap cetak.",
+        heroSubtitle:
+          "Pusat solusi teknologi dan kreativitas terpadu: Service PC & Laptop bergaransi, Sparepart Original & Logitech Wireless, Percetakan resolusi tinggi, hingga Studio Foto modern.",
+        bookingStatusText: "Menerima Booking"
+      },
+      catalog: [
+        { id: "srv-install", category: "service", categoryLabel: "Service PC/Laptop", brand: "Bergaransi", icon: "laptop", name: "Instal Ulang OS & Aplikasi Kerja", desc: "Windows bersih, driver lengkap, Office, antivirus & optimasi performa.", price: 75000, unit: "/ unit", active: true },
+        { id: "srv-cleaning", category: "service", categoryLabel: "Service PC/Laptop", brand: "Perawatan", icon: "fan", name: "Cleaning Cooling & Ganti Thermal Paste", desc: "Atasi laptop cepat panas, kipas berisik, dan penurunan performa.", price: 85000, unit: "/ unit", active: true },
+        { id: "srv-diagnosa", category: "service", categoryLabel: "Service PC/Laptop", brand: "Hardware", icon: "wrench", name: "Perbaikan Hardware / Ganti LCD & Keyboard", desc: "Pengecekan kerusakan menyeluruh dengan estimasi biaya transparan.", price: 100000, unit: "mulai dari", active: true },
+        { id: "sp-ssd-256", category: "sparepart", categoryLabel: "Sparepart", brand: "Upgrade Cepat", icon: "hard-drive", name: "SSD 256GB (SATA / NVMe)", desc: "Booting laptop hingga 5x lebih cepat. Gratis jasa pasang + cloning/instal.", price: 365000, unit: "/ pcs", active: true },
+        { id: "sp-hdd-1tb", category: "sparepart", categoryLabel: "Sparepart", brand: "Storage Besar", icon: "database", name: "HDD 1TB Internal / Eksternal", desc: "Kapasitas lega untuk arsip foto, video, dan file kerja jangka panjang.", price: 720000, unit: "/ pcs", active: true },
+        { id: "sp-ram-8gb", category: "sparepart", categoryLabel: "Sparepart", brand: "Multitasking", icon: "memory-stick", name: "RAM 8GB DDR4 Laptop / PC", desc: "Lancar membuka banyak tab browser, desain, dan aplikasi kantor sekaligus.", price: 340000, unit: "/ keping", active: true },
+        { id: "sp-logitech-combo", category: "sparepart", categoryLabel: "Sparepart Wireless", brand: "Logitech", icon: "keyboard", name: "Logitech Wireless Keyboard & Mouse Combo", desc: "Paket Keyboard + Mouse nirkabel 2.4GHz original Logitech, plug & play.", price: 265000, unit: "/ set", active: true },
+        { id: "sp-logitech-mouse", category: "sparepart", categoryLabel: "Sparepart Wireless", brand: "Logitech", icon: "mouse", name: "Logitech Wireless Mouse M170 / M185", desc: "Desain ergonomis, respons presisi, daya tahan baterai hingga 12 bulan.", price: 135000, unit: "/ pcs", active: true },
+        { id: "prt-dokumen", category: "percetakan", categoryLabel: "Percetakan", brand: "Cepat & Rapi", icon: "file-text", name: "Cetak Dokumen & Skripsi (Paket 50 Lbr)", desc: "Print HVS A4/F4 hitam-putih atau warna, hasil tajam + opsi jilid rapi.", price: 25000, unit: "/ paket", active: true },
+        { id: "prt-spanduk", category: "percetakan", categoryLabel: "Percetakan", brand: "Outdoor", icon: "flag", name: "Cetak Spanduk Flexi High-Res", desc: "Bahan flexi kuat tahan cuaca lengkap dengan finishing mata ayam.", price: 30000, unit: "/ meter", active: true },
+        { id: "prt-banner", category: "percetakan", categoryLabel: "Percetakan", brand: "Display Promo", icon: "panel-top", name: "Cetak Banner / X-Banner (60×160 cm)", desc: "Lengkap cetak resolusi tinggi + rangka penyangga siap pajang.", price: 95000, unit: "/ set", active: true },
+        { id: "prt-foto", category: "percetakan", categoryLabel: "Percetakan", brand: "Glossy / Silky", icon: "image", name: "Paket Cetak Foto (Pas Foto / 4R / 10R)", desc: "Kertas foto premium anti luntur dengan warna kulit natural.", price: 20000, unit: "/ paket", active: true },
+        { id: "prt-sertifikat", category: "percetakan", categoryLabel: "Percetakan", brand: "Kertas Tebal", icon: "award", name: "Cetak Sertifikat / Piagam (10 Lembar)", desc: "Art Carton / Linen 230–260gsm ukuran A4, cocok untuk event & lembaga.", price: 45000, unit: "/ 10 lbr", active: true }
+      ],
+      bundles: [
+        { id: "bnd-ngebut", featured: true, badge: "PALING POPULER", title: "Paket Laptop Ngebut", desc: "Solusi tuntas untuk laptop lemot agar kembali responsif seperti baru.", items: ["SSD 256GB Original + Pemasangan", "Instal Ulang OS & Aplikasi Kerja", "Cleaning Kipas & Ganti Thermal Paste"], oldPrice: 525000, price: 465000 },
+        { id: "bnd-workstation", featured: false, badge: "PRODUKTIVITAS", title: "Paket Kerja Logitech", desc: "Upgrade kenyamanan meja kerja Anda tanpa kabel kusut dan bebas lag.", items: ["Logitech Wireless Keyboard & Mouse Combo", "RAM 8GB DDR4 + Jasa Pasang", "Cek Kesehatan Sistem Gratis"], oldPrice: 605000, price: 555000 },
+        { id: "bnd-event", featured: false, badge: "ACARA & LEMBAGA", title: "Paket Cetak Event Lengkap", desc: "Sekali pesan untuk kebutuhan spanduk, banner, dan sertifikat kegiatan.", items: ["1 Spanduk Acara (3×1 meter)", "1 Set X-Banner 60×160 cm", "20 Lembar Sertifikat Kertas Premium"], oldPrice: 275000, price: 235000 }
+      ],
+      testimonials: [
+        { name: "Rizal Pratama", service: "Upgrade SSD & Service Laptop", rating: 5, text: "Laptop kerja saya awalnya lemot parah. Setelah konsultasi dan upgrade SSD + instal ulang di sini, langsung ngebut dan dikasih tahu progresnya jelas." },
+        { name: "Siti Rahmawati", service: "Percetakan Spanduk & Sertifikat", rating: 5, text: "Pesan spanduk kegiatan dan sertifikat peserta sekaligus. Hasil cetaknya tajam, potongan rapi, dan selesai tepat waktu sebelum hari-H." },
+        { name: "Hendra Gunawan", service: "Sparepart Logitech & Cetak Foto", rating: 5, text: "Beli paket keyboard & mouse wireless Logitech di sini barangnya original, sekalian cetak foto keluarga. Layanan ramah dan lengkap dalam satu tempat." }
+      ],
+      faq: [
+        { q: "Apakah bisa konsultasi kerusakan laptop sebelum dibawa ke toko?", a: "Bisa. Gunakan form Booking & Konsultasi di website ini, tuliskan keluhan dan unggah foto kerusakan (opsional), atau hubungi langsung WhatsApp kami." },
+        { q: "Sparepart dan aksesoris wireless apa saja yang tersedia?", a: "Kami menyediakan SSD (SATA/NVMe), HDD, RAM Laptop & PC, serta Keyboard dan Mouse Wireless original merek Logitech." },
+        { q: "Format file apa yang bisa dikirim untuk order percetakan?", a: "Anda bisa mengunggah file JPG, PNG, maupun PDF langsung melalui form Order Percetakan." },
+        { q: "Bagaimana cara memesan layanan Studio Foto atau Photobooth?", a: "Klik menu Studio Foto — Anda akan langsung diarahkan ke portal khusus kami di photobooth.wawancellcomp.my.id." }
+      ]
+    };
+
+    let state = {
+      config: { ...DEFAULT_DATA.config },
+      catalog: [...DEFAULT_DATA.catalog],
+      bundles: [...DEFAULT_DATA.bundles],
+      testimonials: [...DEFAULT_DATA.testimonials],
+      faq: [...DEFAULT_DATA.faq],
+      tickets: []
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
+
+    function esc(s = "") {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function toast(msg, type = "ok") {
+      const box = $("#toastBox");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function icons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ================= AUTH =================
+    $("#loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("#loginEmail").value.trim();
+      const pass = $("#loginPass").value;
+      const errEl = $("#loginError");
+      const btn = $("#loginSubmitBtn");
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa akun...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        errEl.textContent = "Login gagal. Periksa email/password Admin di Firebase Authentication.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="lock"></i> Masuk ke Panel Setting`;
+        icons();
+      }
+    });
+
+    $("#logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        $("#loginGate").classList.add("hidden");
+        $("#adminApp").classList.remove("hidden");
+        $("#adminEmailLabel").textContent = user.email;
+        await loadAllFromFirebase();
+      } else {
+        $("#adminApp").classList.add("hidden");
+        $("#loginGate").classList.remove("hidden");
+      }
+      icons();
+    });
+
+    // ================= NAVIGATION TABS =================
+    const TAB_META = {
+      "tab-general": ["Pengaturan Umum & Hero", "Ubah identitas toko, logo, WhatsApp, alamat, link studio foto, dan teks hero."],
+      "tab-catalog": ["Katalog Produk & Harga", "Tambah produk/jasa baru, ubah harga cepat, atau hapus item katalog."],
+      "tab-bundles": ["Paket Bundling Hemat", "Kelola paket kombinasi servis, sparepart Logitech, dan percetakan."],
+      "tab-content": ["Testimoni & FAQ", "Atur ulasan pelanggan dan daftar pertanyaan umum di landing page."],
+      "tab-tickets": ["Order & Servis Masuk", "Pantau booking servis, file cetak Cloudinary, dan perbarui status pengerjaan."]
+    };
+
+    $$(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        $$(".nav-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        $$(".tab-section").forEach((sec) => sec.classList.toggle("hidden", sec.id !== target));
+        $("#pageHeading").textContent = TAB_META[target][0];
+        $("#pageSubheading").textContent = TAB_META[target][1];
+      });
+    });
+
+    // ================= LOAD DATA FROM FIREBASE =================
+    async function loadAllFromFirebase() {
+      try {
+        const snap = await get(child(ref(db), DB_ROOT));
+        if (snap.exists()) {
+          const val = snap.val();
+          if (val.config) state.config = { ...DEFAULT_DATA.config, ...val.config };
+          if (val.catalog) state.catalog = Array.isArray(val.catalog) ? val.catalog : Object.values(val.catalog);
+          if (val.bundles) state.bundles = Array.isArray(val.bundles) ? val.bundles : Object.values(val.bundles);
+          if (val.testimonials) state.testimonials = Array.isArray(val.testimonials) ? val.testimonials : Object.values(val.testimonials);
+          if (val.faq) state.faq = Array.isArray(val.faq) ? val.faq : Object.values(val.faq);
+          if (val.tickets) {
+            state.tickets = Object.values(val.tickets).sort(
+              (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+            );
+          } else {
+            state.tickets = [];
+          }
+        }
+        renderConfigForm();
+        renderCatalogAdmin();
+        renderBundlesAdmin();
+        renderTestimonialsAdmin();
+        renderFaqAdmin();
+        renderTicketsAdmin();
+      } catch (err) {
+        console.error(err);
+        toast("Gagal membaca Firebase. Pastikan database.rules.json sudah dipasang.", "err");
+      }
+    }
+
+    // Inisialisasi data bawaan ke Firebase
+    $("#seedDefaultBtn").addEventListener("click", async () => {
+      if (!confirm("Isi data awal (Config, Katalog, Bundling, Testimoni, FAQ) ke Firebase? Data tiket order masuk TIDAK akan terhapus.")) return;
+      try {
+        await update(ref(db, DB_ROOT), {
+          config: DEFAULT_DATA.config,
+          catalog: DEFAULT_DATA.catalog,
+          bundles: DEFAULT_DATA.bundles,
+          testimonials: DEFAULT_DATA.testimonials,
+          faq: DEFAULT_DATA.faq
+        });
+        toast("Data awal berhasil disimpan ke Firebase!");
+        await loadAllFromFirebase();
+      } catch (err) {
+        console.error(err);
+        toast("Gagal menyimpan data awal. Periksa izin write di Rules.", "err");
+      }
+    });
+
+    // ================= TAB 1: CONFIG & LOGO CLOUDINARY =================
+    function renderConfigForm() {
+      const c = state.config;
+      $("#cfgLogoUrl").value = c.logoUrl || "logo.jpg";
+      $("#cfgLogoPreview").src = c.logoUrl || "logo.jpg";
+      $("#sideLogo").src = c.logoUrl || "logo.jpg";
+      $("#cfgBrandName").value = c.brandName || "";
+      $("#cfgBrandSub").value = c.brandSub || "";
+      $("#cfgWaNumber").value = c.waNumber || "";
+      $("#cfgWaDisplay").value = c.waDisplay || "";
+      $("#cfgEmail").value = c.email || "";
+      $("#cfgStudioUrl").value = c.studioUrl || "";
+      $("#cfgAddress").value = c.address || "";
+      $("#cfgHours").value = c.hours || "";
+      $("#cfgHeroBadge").value = c.heroBadge || "";
+      $("#cfgBookingStatus").value = c.bookingStatusText || "";
+      $("#cfgHeroTitle").value = c.heroTitle || "";
+      $("#cfgHeroSubtitle").value = c.heroSubtitle || "";
+    }
+
+    $("#cfgLogoUpload").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const st = $("#logoUploadStatus");
+      st.textContent = "Mengunggah logo ke Cloudinary...";
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", CLOUDINARY_CONFIG.uploadPreset);
+        fd.append("folder", "wawancellcomp/branding");
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`, {
+          method: "POST",
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Gagal upload");
+        $("#cfgLogoUrl").value = data.secure_url;
+        $("#cfgLogoPreview").src = data.secure_url;
+        st.textContent = "Logo berhasil diunggah! Klik Simpan Pengaturan untuk menerapkan.";
+      } catch (err) {
+        st.textContent = "Gagal upload logo ke Cloudinary.";
+        toast(err.message, "err");
+      }
+    });
+
+    $("#configForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const updatedConfig = {
+        logoUrl: $("#cfgLogoUrl").value.trim() || "logo.jpg",
+        brandName: $("#cfgBrandName").value.trim(),
+        brandSub: $("#cfgBrandSub").value.trim(),
+        waNumber: $("#cfgWaNumber").value.replace(/\D/g, ""),
+        waDisplay: $("#cfgWaDisplay").value.trim(),
+        email: $("#cfgEmail").value.trim(),
+        studioUrl: $("#cfgStudioUrl").value.trim(),
+        address: $("#cfgAddress").value.trim(),
+        hours: $("#cfgHours").value.trim(),
+        heroBadge: $("#cfgHeroBadge").value.trim(),
+        bookingStatusText: $("#cfgBookingStatus").value.trim(),
+        heroTitle: $("#cfgHeroTitle").value.trim(),
+        heroSubtitle: $("#cfgHeroSubtitle").value.trim()
+      };
+      try {
+        await set(ref(db, `${DB_ROOT}/config`), updatedConfig);
+        state.config = updatedConfig;
+        renderConfigForm();
+        toast("Pengaturan Umum & Hero berhasil disimpan!");
+      } catch (err) {
+        toast("Gagal menyimpan pengaturan.", "err");
+      }
+    });
+
+    // ================= TAB 2: KATALOG & HARGA =================
+    const CAT_LABELS = {
+      service: "Service PC/Laptop",
+      sparepart: "Sparepart",
+      percetakan: "Percetakan"
+    };
+
+    function renderCatalogAdmin() {
+      $("#countCatalog").textContent = state.catalog.length;
+      const filterVal = $("#catFilterAdmin").value;
+      const list = $("#catalogAdminList");
+      const items = filterVal === "all" ? state.catalog : state.catalog.filter((i) => i.category === filterVal);
+
+      if (items.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">Belum ada item pada kategori ini.</p>`;
+        return;
+      }
+
+      list.innerHTML = items
+        .map(
+          (item) => `
+        <div class="item-row">
+          <div class="item-meta">
+            <div><span class="pill-tag">${esc(item.category)}</span><span class="pill-tag">${esc(item.brand)}</span></div>
+            <strong>${esc(item.name)}</strong>
+            <small>${esc(item.desc)} (${esc(item.unit)})</small>
+          </div>
+          <div class="inline-price-box">
+            <span style="font-size:0.8rem;color:var(--muted);">Rp</span>
+            <input type="number" min="0" step="1000" value="${Number(item.price || 0)}" data-quick-price="${esc(item.id)}" />
+            <button type="button" class="btn btn-outline btn-sm" data-edit-cat="${esc(item.id)}">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-cat="${esc(item.id)}">Hapus</button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      list.querySelectorAll("[data-edit-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.catalog.find((i) => i.id === btn.dataset.editCat);
+          if (!item) return;
+          $("#catEditId").value = item.id;
+          $("#catName").value = item.name;
+          $("#catCategory").value = item.category;
+          $("#catBrand").value = item.brand;
+          $("#catPrice").value = item.price;
+          $("#catUnit").value = item.unit;
+          $("#catIcon").value = item.icon || "laptop";
+          $("#catDesc").value = item.desc;
+          $("#catFormTitle").textContent = `Edit Item: ${item.name}`;
+          $("#catCancelEditBtn").classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      list.querySelectorAll("[data-del-cat]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Hapus produk/jasa ini dari katalog?")) return;
+          state.catalog = state.catalog.filter((i) => i.id !== btn.dataset.delCat);
+          await set(ref(db, `${DB_ROOT}/catalog`), state.catalog);
+          renderCatalogAdmin();
+          toast("Item dihapus dari katalog.");
+        });
+      });
+    }
+
+    $("#catFilterAdmin").addEventListener("change", renderCatalogAdmin);
+
+    $("#catCancelEditBtn").addEventListener("click", () => {
+      $("#catalogForm").reset();
+      $("#catEditId").value = "";
+      $("#catFormTitle").textContent = "Tambah Produk / Jasa Baru";
+      $("#catCancelEditBtn").classList.add("hidden");
+    });
+
+    $("#catalogForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = $("#catEditId").value;
+      const category = $("#catCategory").value;
+      const itemData = {
+        id: editId || `item-${Date.now()}`,
+        name: $("#catName").value.trim(),
+        category,
+        categoryLabel: CAT_LABELS[category] || category,
+        brand: $("#catBrand").value.trim(),
+        price: Number($("#catPrice").value || 0),
+        unit: $("#catUnit").value.trim(),
+        icon: $("#catIcon").value,
+        desc: $("#catDesc").value.trim(),
+        active: true
+      };
+
+      if (editId) {
+        const idx = state.catalog.findIndex((i) => i.id === editId);
+        if (idx >= 0) state.catalog[idx] = itemData;
+      } else {
+        state.catalog.unshift(itemData);
+      }
+
+      try {
+        await set(ref(db, `${DB_ROOT}/catalog`), state.catalog);
+        $("#catalogForm").reset();
+        $("#catEditId").value = "";
+        $("#catFormTitle").textContent = "Tambah Produk / Jasa Baru";
+        $("#catCancelEditBtn").classList.add("hidden");
+        renderCatalogAdmin();
+        toast("Katalog berhasil diperbarui!");
+      } catch (err) {
+        toast("Gagal menyimpan katalog.", "err");
+      }
+    });
+
+    $("#saveAllPricesBtn").addEventListener("click", async () => {
+      $$("[data-quick-price]").forEach((inp) => {
+        const item = state.catalog.find((i) => i.id === inp.dataset.quickPrice);
+        if (item) item.price = Number(inp.value || 0);
+      });
+      try {
+        await set(ref(db, `${DB_ROOT}/catalog`), state.catalog);
+        toast("Seluruh perubahan harga berhasil disimpan!");
+      } catch {
+        toast("Gagal menyimpan harga.", "err");
+      }
+    });
+
+    // ================= TAB 3: PAKET BUNDLING =================
+    function renderBundlesAdmin() {
+      $("#countBundles").textContent = state.bundles.length;
+      const list = $("#bundleAdminList");
+      list.innerHTML = state.bundles
+        .map(
+          (b) => `
+        <div class="item-row">
+          <div class="item-meta">
+            <span class="pill-tag">${esc(b.badge)}</span>
+            ${b.featured ? `<span class="pill-tag" style="background:var(--gold);color:#101318;">FEATURED</span>` : ""}
+            <strong>${esc(b.title)} — Rp ${Number(b.price).toLocaleString("id-ID")}</strong>
+            <small>Harga coret: Rp ${Number(b.oldPrice).toLocaleString("id-ID")} • ${(b.items || []).join(" | ")}</small>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" data-edit-bnd="${esc(b.id)}">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-bnd="${esc(b.id)}">Hapus</button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      list.querySelectorAll("[data-edit-bnd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const b = state.bundles.find((x) => x.id === btn.dataset.editBnd);
+          if (!b) return;
+          $("#bndEditId").value = b.id;
+          $("#bndTitle").value = b.title;
+          $("#bndBadge").value = b.badge;
+          $("#bndOldPrice").value = b.oldPrice;
+          $("#bndPrice").value = b.price;
+          $("#bndFeatured").value = String(!!b.featured);
+          $("#bndDesc").value = b.desc;
+          $("#bndItems").value = (b.items || []).join("\n");
+          $("#bndFormTitle").textContent = `Edit Paket: ${b.title}`;
+          $("#bndCancelEditBtn").classList.remove("hidden");
+        });
+      });
+
+      list.querySelectorAll("[data-del-bnd]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Hapus paket bundling ini?")) return;
+          state.bundles = state.bundles.filter((x) => x.id !== btn.dataset.delBnd);
+          await set(ref(db, `${DB_ROOT}/bundles`), state.bundles);
+          renderBundlesAdmin();
+          toast("Paket bundling dihapus.");
+        });
+      });
+    }
+
+    $("#bndCancelEditBtn").addEventListener("click", () => {
+      $("#bundleForm").reset();
+      $("#bndEditId").value = "";
+      $("#bndFormTitle").textContent = "Tambah Paket Bundling";
+      $("#bndCancelEditBtn").classList.add("hidden");
+    });
+
+    $("#bundleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = $("#bndEditId").value;
+      const bndData = {
+        id: editId || `bnd-${Date.now()}`,
+        title: $("#bndTitle").value.trim(),
+        badge: $("#bndBadge").value.trim(),
+        oldPrice: Number($("#bndOldPrice").value || 0),
+        price: Number($("#bndPrice").value || 0),
+        featured: $("#bndFeatured").value === "true",
+        desc: $("#bndDesc").value.trim(),
+        items: $("#bndItems").value.split("\n").map((s) => s.trim()).filter(Boolean)
+      };
+
+      if (editId) {
+        const idx = state.bundles.findIndex((x) => x.id === editId);
+        if (idx >= 0) state.bundles[idx] = bndData;
+      } else {
+        state.bundles.push(bndData);
+      }
+
+      await set(ref(db, `${DB_ROOT}/bundles`), state.bundles);
+      $("#bundleForm").reset();
+      $("#bndEditId").value = "";
+      $("#bndFormTitle").textContent = "Tambah Paket Bundling";
+      $("#bndCancelEditBtn").classList.add("hidden");
+      renderBundlesAdmin();
+      toast("Paket bundling disimpan!");
+    });
+
+    // ================= TAB 4: TESTIMONI & FAQ =================
+    function renderTestimonialsAdmin() {
+      $("#testiAdminList").innerHTML = state.testimonials
+        .map(
+          (t, i) => `
+        <div class="item-row">
+          <div class="item-meta">
+            <strong>${esc(t.name)} (${t.rating || 5}★)</strong>
+            <small>${esc(t.service)} — "${esc(t.text)}"</small>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" data-del-testi="${i}">Hapus</button>
+        </div>
+      `
+        )
+        .join("");
+
+      $$("[data-del-testi]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          state.testimonials.splice(Number(btn.dataset.delTesti), 1);
+          await set(ref(db, `${DB_ROOT}/testimonials`), state.testimonials);
+          renderTestimonialsAdmin();
+          toast("Testimoni dihapus.");
+        });
+      });
+    }
+
+    $("#testiForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.testimonials.unshift({
+        name: $("#tName").value.trim(),
+        service: $("#tService").value.trim(),
+        rating: Number($("#tRating").value || 5),
+        text: $("#tText").value.trim()
+      });
+      await set(ref(db, `${DB_ROOT}/testimonials`), state.testimonials);
+      $("#testiForm").reset();
+      renderTestimonialsAdmin();
+      toast("Testimoni ditambahkan!");
+    });
+
+    function renderFaqAdmin() {
+      $("#faqAdminList").innerHTML = state.faq
+        .map(
+          (f, i) => `
+        <div class="item-row">
+          <div class="item-meta">
+            <strong>${esc(f.q)}</strong>
+            <small>${esc(f.a)}</small>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" data-del-faq="${i}">Hapus</button>
+        </div>
+      `
+        )
+        .join("");
+
+      $$("[data-del-faq]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          state.faq.splice(Number(btn.dataset.delFaq), 1);
+          await set(ref(db, `${DB_ROOT}/faq`), state.faq);
+          renderFaqAdmin();
+          toast("FAQ dihapus.");
+        });
+      });
+    }
+
+    $("#faqForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.faq.push({
+        q: $("#fQuestion").value.trim(),
+        a: $("#fAnswer").value.trim()
+      });
+      await set(ref(db, `${DB_ROOT}/faq`), state.faq);
+      $("#faqForm").reset();
+      renderFaqAdmin();
+      toast("FAQ ditambahkan!");
+    });
+
+    // ================= TAB 5: MANAJEMEN TIKET MASUK =================
+    const STATUS_OPTIONS = ["Diterima", "Dicek Teknisi", "Dalam Proses", "Selesai / Siap Diambil", "Dibatalkan"];
+
+    function renderTicketsAdmin() {
+      $("#countTickets").textContent = state.tickets.length;
+      const filter = $("#ticketFilterStatus").value;
+      const list = $("#ticketsAdminList");
+      const filtered = filter === "all" ? state.tickets : state.tickets.filter((t) => t.status === filter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">Belum ada order / booking masuk pada filter ini.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered
+        .map((t) => {
+          const waNum = String(t.phoneNormalized || "").replace(/^0/, "62");
+          const waReply = `Halo Kak ${t.name}, update pesanan *${t.ticketCode}* di WAWANCELLCOMP: Status saat ini *${t.status}*. ${t.adminNote || ""}`;
+          return `
+          <div class="ticket-card">
+            <div class="ticket-top">
+              <div>
+                <span class="ticket-code">${esc(t.ticketCode)}</span>
+                <span class="pill-tag" style="margin-left:8px;">${esc(t.orderKind)}</span>
+                <div style="font-size:0.76rem;color:var(--muted);margin-top:3px;">
+                  Masuk: ${t.createdAt ? new Date(t.createdAt).toLocaleString("id-ID") : "-"}
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${t.attachmentUrl ? `<a href="${esc(t.attachmentUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i data-lucide="paperclip"></i> File Lampiran</a>` : ""}
+                <a href="https://wa.me/${waNum}?text=${encodeURIComponent(waReply)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i data-lucide="message-circle"></i> Chat WA</a>
+                <button type="button" class="btn btn-danger btn-sm" data-del-ticket="${esc(t.ticketCode)}">Hapus</button>
+              </div>
+            </div>
+
+            <div class="ticket-details">
+              <div><span>Pelanggan &amp; WA</span><strong>${esc(t.name)} (${esc(t.phone)})</strong></div>
+              <div><span>Layanan / Detail</span><strong>${esc(t.subject || t.category)}</strong></div>
+              <div><span>Jadwal / Pengiriman</span><strong>${esc(t.delivery || t.schedule || "-")}</strong></div>
+            </div>
+
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">
+              <strong style="color:var(--text);">Keluhan / Catatan:</strong> ${esc(t.notes || "-")}
+            </p>
+
+            <div class="ticket-controls">
+              <select data-tk-status="${esc(t.ticketCode)}">
+                ${STATUS_OPTIONS.map((opt) => `<option value="${opt}" ${t.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+              </select>
+              <input type="text" placeholder="Estimasi Biaya" value="${esc(t.estimatedCost || (t.total ? "Rp " + Number(t.total).toLocaleString("id-ID") : ""))}" data-tk-cost="${esc(t.ticketCode)}" />
+              <input type="text" placeholder="Update catatan teknisi (tampil di Lacak Order)..." value="${esc(t.adminNote || "")}" data-tk-note="${esc(t.ticketCode)}" />
+              <button type="button" class="btn btn-gold btn-sm" data-save-ticket="${esc(t.ticketCode)}">Update</button>
+            </div>
+          </div>
+        `;
+        })
+        .join("");
+
+      list.querySelectorAll("[data-save-ticket]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.dataset.saveTicket;
+          const status = $(`[data-tk-status="${code}"]`).value;
+          const estimatedCost = $(`[data-tk-cost="${code}"]`).value.trim();
+          const adminNote = $(`[data-tk-note="${code}"]`).value.trim();
+          try {
+            await update(ref(db, `${DB_ROOT}/tickets/${code}`), {
+              status,
+              estimatedCost,
+              adminNote,
+              updatedAt: new Date().toISOString()
+            });
+            const tk = state.tickets.find((x) => x.ticketCode === code);
+            if (tk) Object.assign(tk, { status, estimatedCost, adminNote });
+            toast(`Status tiket ${code} diperbarui menjadi "${status}".`);
+          } catch {
+            toast("Gagal memperbarui tiket.", "err");
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-del-ticket]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.dataset.delTicket;
+          if (!confirm(`Hapus permanen tiket ${code}?`)) return;
+          await remove(ref(db, `${DB_ROOT}/tickets/${code}`));
+          state.tickets = state.tickets.filter((x) => x.ticketCode !== code);
+          renderTicketsAdmin();
+          toast(`Tiket ${code} dihapus.`);
+        });
+      });
+
+      icons();
+    }
+
+    $("#ticketFilterStatus").addEventListener("change", renderTicketsAdmin);
+    $("#refreshTicketsBtn").addEventListener("click", loadAllFromFirebase);
+  </script>
+</body>
+</html>
