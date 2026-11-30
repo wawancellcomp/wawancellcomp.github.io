@@ -1,7 +1,8 @@
 /* ==========================================================================
-   WAWANCELLCOMP — MAIN APPLICATION SCRIPT
+   WAWANCELLCOMP — MAIN APPLICATION SCRIPT (v2.0)
    Domain : wawancellcomp.my.id
    Backend: Firebase Realtime Database + Cloudinary Upload
+   Fitur  : Dynamic Sync dari setting.html + Diagnosa Kerusakan Bertingkat
    ========================================================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -14,7 +15,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // ==========================================================================
-// 1. KONFIGURASI FIREBASE, CLOUDINARY & KONTAK
+// 1. KONFIGURASI FIREBASE & CLOUDINARY
 // ==========================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyDdM-1ziZLq2r8P1qpgHM763ke8GUPitvw",
@@ -32,24 +33,39 @@ const CLOUDINARY_CONFIG = {
   uploadPreset: "photobooth"
 };
 
-const STORE_WA = "6282211882667";
-const STUDIO_URL = "https://photobooth.wawancellcomp.my.id";
-const RTDB_NODE = "wawancellcomp/tickets";
+const DB_ROOT = "wawancellcomp";
+const RTDB_TICKETS = `${DB_ROOT}/tickets`;
 
 // Inisialisasi Firebase
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getDatabase(firebaseApp);
 
 // ==========================================================================
-// 2. DATA KONTEN (HERO, KATALOG, BUNDLING, KUIS, FAQ)
+// 2. DATA DEFAULT (Akan otomatis ditimpa jika sudah disetting di setting.html)
 // ==========================================================================
+let SITE_CONFIG = {
+  brandName: "WAWANCELLCOMP",
+  brandSub: "REPARASI • CETAK • STUDIO",
+  logoUrl: "logo.jpg",
+  waNumber: "6282211882667",
+  waDisplay: "0822-1188-2667",
+  email: "Wawancellcomp@gmail.com",
+  address: "Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara",
+  hours: "Buka: Senin – Sabtu • 08.00 – 21.00 WIB",
+  studioUrl: "https://photobooth.wawancellcomp.my.id",
+  heroBadge: "WAWANCELLCOMP • SEI KAMAH II",
+  heroTitle: "Presisi dalam perbaikan.<br /><em>Sempurna</em> dalam setiap cetak.",
+  heroSubtitle:
+    "Pusat solusi teknologi dan kreativitas terpadu: Service PC & Laptop bergaransi, Sparepart Original & Logitech Wireless, Percetakan resolusi tinggi, hingga Studio Foto modern.",
+  bookingStatusText: "Menerima Booking"
+};
+
 const HERO_MODES = {
   service: {
     themeClass: "theme-service",
-    badge: "WAWANCELLCOMP • SEI KAMAH II",
-    title: "Presisi dalam perbaikan.<br /><em>Sempurna</em> dalam setiap cetak.",
-    subtitle:
-      "Pusat solusi teknologi dan kreativitas terpadu: Service PC & Laptop bergaransi, Sparepart Original & Logitech Wireless, Percetakan resolusi tinggi, hingga Studio Foto modern.",
+    badge: () => SITE_CONFIG.heroBadge,
+    title: () => SITE_CONFIG.heroTitle,
+    subtitle: () => SITE_CONFIG.heroSubtitle,
     ctaPrimaryText: "Booking & Konsultasi",
     ctaPrimaryHref: "#booking-form-section",
     ctaPrimaryExternal: false,
@@ -68,9 +84,9 @@ const HERO_MODES = {
   },
   sparepart: {
     themeClass: "theme-sparepart",
-    badge: "SPAREPART & LOGITECH WIRELESS",
-    title: "Upgrade kecepatan.<br />Kerja <em>tanpa batas kabel.</em>",
-    subtitle:
+    badge: () => "SPAREPART & LOGITECH WIRELESS",
+    title: () => "Upgrade kecepatan.<br />Kerja <em>tanpa batas kabel.</em>",
+    subtitle: () =>
       "Tersedia SSD SATA/NVMe, HDD, RAM Laptop & PC, serta koleksi eksklusif Keyboard & Mouse Wireless merek Logitech untuk produktivitas harian.",
     ctaPrimaryText: "Belanja Sparepart",
     ctaPrimaryHref: "#katalog",
@@ -90,9 +106,9 @@ const HERO_MODES = {
   },
   percetakan: {
     themeClass: "theme-percetakan",
-    badge: "PERCETAKAN RESOLUSI TINGGI",
-    title: "Warna tajam.<br />Detail <em>rapi & berkelas.</em>",
-    subtitle:
+    badge: () => "PERCETAKAN RESOLUSI TINGGI",
+    title: () => "Warna tajam.<br />Detail <em>rapi & berkelas.</em>",
+    subtitle: () =>
       "Cetak dokumen, spanduk, banner, pas foto/foto keluarga, hingga sertifikat dan piagam. Unggah file desain Anda langsung dari rumah.",
     ctaPrimaryText: "Upload & Order Cetak",
     ctaPrimaryHref: "#booking-form-section",
@@ -112,12 +128,12 @@ const HERO_MODES = {
   },
   studio: {
     themeClass: "theme-studio",
-    badge: "STUDIO FOTO & PHOTOBOOTH",
-    title: "Abadikan momen.<br /><em>Ekspresikan gaya Anda.</em>",
-    subtitle:
-      "Pesan sesi Studio Foto & Photobooth secara praktis melalui portal khusus kami di photobooth.wawancellcomp.my.id.",
+    badge: () => "STUDIO FOTO & PHOTOBOOTH",
+    title: () => "Abadikan momen.<br /><em>Ekspresikan gaya Anda.</em>",
+    subtitle: () =>
+      `Pesan sesi Studio Foto & Photobooth secara praktis melalui portal khusus kami di ${SITE_CONFIG.studioUrl.replace(/^https?:\/\//, "")}.`,
     ctaPrimaryText: "Buka Studio Photobooth",
-    ctaPrimaryHref: STUDIO_URL,
+    ctaPrimaryHref: () => SITE_CONFIG.studioUrl,
     ctaPrimaryExternal: true,
     ctaSecondaryText: "Info Lokasi Toko",
     ctaSecondaryHref: "#kontak",
@@ -125,7 +141,7 @@ const HERO_MODES = {
     visualIcon: "aperture",
     visualTitle: "Studio Foto",
     visualDesc:
-      "Portal resmi reservasi sesi foto, pilihan frame kreatif, dan akses galeri digital langsung di photobooth.wawancellcomp.my.id.",
+      "Portal resmi reservasi sesi foto, pilihan frame kreatif, dan akses galeri digital langsung di Studio Foto WAWANCELLCOMP.",
     specs: [
       { label: "Portal", value: "Photobooth" },
       { label: "Cetak", value: "Instan" },
@@ -134,9 +150,7 @@ const HERO_MODES = {
   }
 };
 
-// Katalog Produk & Jasa (Menonjolkan Service, Sparepart SSD/HDD/RAM + 1 merek Wireless 'Logitech', dan Percetakan)
-const CATALOG_ITEMS = [
-  // SERVICE PC / LAPTOP
+let CATALOG_ITEMS = [
   {
     id: "srv-install",
     category: "service",
@@ -146,7 +160,8 @@ const CATALOG_ITEMS = [
     name: "Instal Ulang OS & Aplikasi Kerja",
     desc: "Windows bersih, driver lengkap, Office, antivirus & optimasi performa.",
     price: 75000,
-    unit: "/ unit"
+    unit: "/ unit",
+    active: true
   },
   {
     id: "srv-cleaning",
@@ -157,7 +172,8 @@ const CATALOG_ITEMS = [
     name: "Cleaning Cooling & Ganti Thermal Paste",
     desc: "Atasi laptop cepat panas, kipas berisik, dan penurunan performa.",
     price: 85000,
-    unit: "/ unit"
+    unit: "/ unit",
+    active: true
   },
   {
     id: "srv-diagnosa",
@@ -168,7 +184,8 @@ const CATALOG_ITEMS = [
     name: "Perbaikan Hardware / Ganti LCD & Keyboard",
     desc: "Pengecekan kerusakan menyeluruh dengan estimasi biaya transparan.",
     price: 100000,
-    unit: "mulai dari"
+    unit: "mulai dari",
+    active: true
   },
   {
     id: "srv-recovery",
@@ -179,10 +196,9 @@ const CATALOG_ITEMS = [
     name: "Backup & Recovery Data",
     desc: "Penyelamatan dokumen penting dari laptop bermasalah atau gagal booting.",
     price: 90000,
-    unit: "mulai dari"
+    unit: "mulai dari",
+    active: true
   },
-
-  // SPAREPART PC / LAPTOP (SSD, HDD, RAM, + 1 Merek Wireless: Logitech)
   {
     id: "sp-ssd-256",
     category: "sparepart",
@@ -192,7 +208,8 @@ const CATALOG_ITEMS = [
     name: "SSD 256GB (SATA / NVMe)",
     desc: "Booting laptop hingga 5x lebih cepat. Gratis jasa pasang + cloning/instal.",
     price: 365000,
-    unit: "/ pcs"
+    unit: "/ pcs",
+    active: true
   },
   {
     id: "sp-hdd-1tb",
@@ -203,7 +220,8 @@ const CATALOG_ITEMS = [
     name: "HDD 1TB Internal / Eksternal",
     desc: "Kapasitas lega untuk arsip foto, video, dan file kerja jangka panjang.",
     price: 720000,
-    unit: "/ pcs"
+    unit: "/ pcs",
+    active: true
   },
   {
     id: "sp-ram-8gb",
@@ -214,7 +232,8 @@ const CATALOG_ITEMS = [
     name: "RAM 8GB DDR4 Laptop / PC",
     desc: "Lancar membuka banyak tab browser, desain, dan aplikasi kantor sekaligus.",
     price: 340000,
-    unit: "/ keping"
+    unit: "/ keping",
+    active: true
   },
   {
     id: "sp-logitech-combo",
@@ -225,7 +244,8 @@ const CATALOG_ITEMS = [
     name: "Logitech Wireless Keyboard & Mouse Combo",
     desc: "Paket Keyboard + Mouse nirkabel 2.4GHz original Logitech, plug & play.",
     price: 265000,
-    unit: "/ set"
+    unit: "/ set",
+    active: true
   },
   {
     id: "sp-logitech-mouse",
@@ -236,10 +256,9 @@ const CATALOG_ITEMS = [
     name: "Logitech Wireless Mouse M170 / M185",
     desc: "Desain ergonomis, respons presisi, daya tahan baterai hingga 12 bulan.",
     price: 135000,
-    unit: "/ pcs"
+    unit: "/ pcs",
+    active: true
   },
-
-  // PERCETAKAN (Dokumen, Spanduk, Banner, Foto, Sertifikat)
   {
     id: "prt-dokumen",
     category: "percetakan",
@@ -249,7 +268,8 @@ const CATALOG_ITEMS = [
     name: "Cetak Dokumen & Skripsi (Paket 50 Lbr)",
     desc: "Print HVS A4/F4 hitam-putih atau warna, hasil tajam + opsi jilid rapi.",
     price: 25000,
-    unit: "/ paket"
+    unit: "/ paket",
+    active: true
   },
   {
     id: "prt-spanduk",
@@ -260,7 +280,8 @@ const CATALOG_ITEMS = [
     name: "Cetak Spanduk Flexi High-Res",
     desc: "Bahan flexi kuat tahan cuaca lengkap dengan finishing mata ayam.",
     price: 30000,
-    unit: "/ meter"
+    unit: "/ meter",
+    active: true
   },
   {
     id: "prt-banner",
@@ -271,7 +292,8 @@ const CATALOG_ITEMS = [
     name: "Cetak Banner / X-Banner (60×160 cm)",
     desc: "Lengkap cetak resolusi tinggi + rangka penyangga siap pajang.",
     price: 95000,
-    unit: "/ set"
+    unit: "/ set",
+    active: true
   },
   {
     id: "prt-foto",
@@ -282,7 +304,8 @@ const CATALOG_ITEMS = [
     name: "Paket Cetak Foto (Pas Foto / 4R / 10R)",
     desc: "Kertas foto premium anti luntur dengan warna kulit natural.",
     price: 20000,
-    unit: "/ paket"
+    unit: "/ paket",
+    active: true
   },
   {
     id: "prt-sertifikat",
@@ -293,12 +316,12 @@ const CATALOG_ITEMS = [
     name: "Cetak Sertifikat / Piagam (10 Lembar)",
     desc: "Art Carton / Linen 230–260gsm ukuran A4, cocok untuk event & lembaga.",
     price: 45000,
-    unit: "/ 10 lbr"
+    unit: "/ 10 lbr",
+    active: true
   }
 ];
 
-// Paket Bundling Hemat
-const BUNDLES = [
+let BUNDLES = [
   {
     id: "bnd-ngebut",
     featured: true,
@@ -343,7 +366,50 @@ const BUNDLES = [
   }
 ];
 
-// Opsi Dropdown Form Booking sesuai Tab
+let TESTIMONIALS = [
+  {
+    name: "Rizal Pratama",
+    service: "Upgrade SSD & Service Laptop",
+    rating: 5,
+    text: "Laptop kerja saya awalnya lemot parah. Setelah konsultasi dan upgrade SSD + instal ulang di sini, langsung ngebut dan dikasih tahu progresnya jelas."
+  },
+  {
+    name: "Siti Rahmawati",
+    service: "Percetakan Spanduk & Sertifikat",
+    rating: 5,
+    text: "Pesan spanduk kegiatan dan sertifikat peserta sekaligus. Hasil cetaknya tajam, potongan rapi, dan selesai tepat waktu sebelum hari-H."
+  },
+  {
+    name: "Hendra Gunawan",
+    service: "Sparepart Logitech & Cetak Foto",
+    rating: 5,
+    text: "Beli paket keyboard & mouse wireless Logitech di sini barangnya original, sekalian cetak foto keluarga. Layanan ramah dan lengkap dalam satu tempat."
+  }
+];
+
+let FAQ_DATA = [
+  {
+    q: "Apakah bisa konsultasi kerusakan laptop sebelum dibawa ke toko?",
+    a: "Bisa. Gunakan form Booking & Konsultasi di website ini, tuliskan keluhan dan unggah foto kerusakan (opsional), atau hubungi langsung WhatsApp kami."
+  },
+  {
+    q: "Sparepart dan aksesoris wireless apa saja yang tersedia?",
+    a: "Kami menyediakan SSD (SATA/NVMe), HDD, RAM Laptop & PC, serta Keyboard dan Mouse Wireless original merek Logitech."
+  },
+  {
+    q: "Format file apa yang bisa dikirim untuk order percetakan?",
+    a: "Anda bisa mengunggah file JPG, PNG, maupun PDF langsung melalui form Order Percetakan. Untuk spanduk/banner berukuran besar, Anda juga bisa mengirimkan tautan Google Drive di kolom catatan."
+  },
+  {
+    q: "Bagaimana cara memesan layanan Studio Foto atau Photobooth?",
+    a: "Klik menu Studio Foto di navigasi atas atau seksi Studio Foto—Anda akan langsung diarahkan ke portal khusus kami di photobooth.wawancellcomp.my.id."
+  },
+  {
+    q: "Bagaimana cara mengecek status servis atau pesanan cetak saya?",
+    a: "Setelah mengirim form atau checkout, Anda akan menerima kode tiket (contoh: WWN-482910). Klik tombol 'Lacak Order' di bagian atas website dan masukkan kode tiket Anda."
+  }
+];
+
 const BOOKING_CATEGORY_OPTIONS = {
   service: [
     "Laptop / PC Lemot (Upgrade SSD / RAM)",
@@ -363,159 +429,303 @@ const BOOKING_CATEGORY_OPTIONS = {
   ]
 };
 
-// Kuis Rekomendasi 2 Langkah
-const QUIZ_STEP_1 = {
-  stepLabel: "LANGKAH 1 DARI 2",
-  question: "Apa kebutuhan utama Anda saat ini?",
-  options: [
-    { id: "service", title: "Perbaiki / Upgrade PC & Laptop", desc: "Lemot, rusak, instal ulang, atau butuh SSD/RAM/Logitech." },
-    { id: "percetakan", title: "Kebutuhan Percetakan", desc: "Dokumen, spanduk, banner, cetak foto, atau sertifikat." },
-    { id: "studio", title: "Studio Foto & Photobooth", desc: "Sesi foto studio, foto grup, atau cetak photobooth." },
-    { id: "konsul", title: "Ingin Konsultasi Dulu", desc: "Belum yakin kerusakannya atau ingin tanya estimasi biaya." }
-  ]
-};
-
-const QUIZ_STEP_2 = {
-  service: {
-    stepLabel: "LANGKAH 2 DARI 2",
-    question: "Kendala apa yang paling terasa pada perangkat Anda?",
-    options: [
-      { id: "srv_lemot", title: "Booting & Buka Aplikasi Sangat Lambat", desc: "Ingin laptop kembali cepat tanpa beli baru." },
-      { id: "srv_rusak", title: "Kerusakan Fisik / Mati / Error OS", desc: "LCD, keyboard, baterai, atau gagal masuk Windows." },
-      { id: "srv_logitech", title: "Butuh Keyboard / Mouse Wireless Baru", desc: "Cari aksesoris nirkabel awet untuk kerja harian." }
-    ]
-  },
-  percetakan: {
-    stepLabel: "LANGKAH 2 DARI 2",
-    question: "Media cetak mana yang sedang Anda perlukan?",
-    options: [
-      { id: "prt_besar", title: "Spanduk & Banner Promosi / Acara", desc: "Untuk toko, kegiatan yayasan, atau event." },
-      { id: "prt_dok", title: "Dokumen, Sertifikat, atau Cetak Foto", desc: "File siap cetak untuk kantor, sekolah, atau pribadi." }
-    ]
-  },
-  studio: {
-    stepLabel: "LANGKAH 2 DARI 2",
-    question: "Siap melihat paket Studio Foto & Photobooth kami?",
-    options: [
-      { id: "std_go", title: "Ya, Arahkan ke Portal Photobooth", desc: "Langsung buka photobooth.wawancellcomp.my.id." }
-    ]
-  },
-  konsul: {
-    stepLabel: "LANGKAH 2 DARI 2",
-    question: "Bagaimana cara konsultasi yang paling nyaman bagi Anda?",
-    options: [
-      { id: "ksl_form", title: "Kirim Form + Upload Foto di Web", desc: "Otomatis dapat kode tiket lacak status." },
-      { id: "ksl_wa", title: "Chat Langsung via WhatsApp", desc: "Respon cepat langsung dengan admin WAWANCELLCOMP." }
-    ]
-  }
-};
-
-const QUIZ_RESULTS = {
-  srv_lemot: {
-    tag: "REKOMENDASI TERBAIK",
-    title: "Paket Laptop Ngebut (SSD + Instal Ulang)",
-    desc: "Mengganti HDD lama ke SSD 256GB ditambah instalasi bersih dapat mempercepat kinerja laptop hingga 5× lipat dengan biaya jauh lebih hemat daripada membeli perangkat baru.",
-    primaryText: "Tambah Paket ke Keranjang",
-    actionType: "add_bundle",
-    actionPayload: "bnd-ngebut"
-  },
-  srv_rusak: {
-    tag: "REKOMENDASI SERVIS",
-    title: "Booking Diagnosa & Reparasi PC/Laptop",
-    desc: "Kirimkan detail gejala beserta foto kondisi perangkat melalui form booking kami agar teknisi segera menyiapkan estimasi waktu dan biaya terbaik.",
-    primaryText: "Isi Form Booking Servis",
-    actionType: "booking",
-    actionPayload: "service"
-  },
-  srv_logitech: {
-    tag: "AKSESORIS REKOMENDASI",
-    title: "Logitech Wireless Keyboard & Mouse",
-    desc: "Kami menghadirkan satu merek unggulan terpercaya untuk perangkat nirkabel: Logitech. Stabil, hemat baterai, dan nyaman digunakan seharian.",
-    primaryText: "Lihat Produk Logitech",
-    actionType: "filter",
-    actionPayload: "sparepart"
-  },
-  prt_besar: {
-    tag: "REKOMENDASI CETAK",
-    title: "Order Spanduk & X-Banner High-Res",
-    desc: "Unggah file desain Anda langsung di form Order Percetakan—proses cepat, warna tajam, dan tahan cuaca untuk kebutuhan acara maupun promosi.",
-    primaryText: "Upload File & Order Cetak",
-    actionType: "booking",
-    actionPayload: "percetakan"
-  },
-  prt_dok: {
-    tag: "REKOMENDASI CETAK",
-    title: "Layanan Cetak Dokumen, Foto & Sertifikat",
-    desc: "Kirim file PDF atau gambar Anda secara online tanpa antre. Anda bisa memantau status cetak lewat kode tiket dan ambil saat sudah selesai.",
-    primaryText: "Order Percetakan Sekarang",
-    actionType: "booking",
-    actionPayload: "percetakan"
-  },
-  std_go: {
-    tag: "STUDIO FOTO & PHOTOBOOTH",
-    title: "Portal Resmi photobooth.wawancellcomp.my.id",
-    desc: "Seluruh pemesanan jadwal sesi foto, paket photobooth, dan galeri digital tersedia langsung di subdomain Studio Foto kami.",
-    primaryText: "Buka photobooth.wawancellcomp.my.id",
-    actionType: "external",
-    actionPayload: STUDIO_URL
-  },
-  ksl_form: {
-    tag: "KONSULTASI TERDATA",
-    title: "Form Konsultasi Online + Upload Foto",
-    desc: "Lampirkan foto kendala perangkat atau contoh cetakan Anda. Sistem akan memberi kode tiket unik untuk pelacakan status.",
-    primaryText: "Buka Form Konsultasi",
-    actionType: "booking",
-    actionPayload: "service"
-  },
-  ksl_wa: {
-    tag: "RESPON CEPAT",
-    title: "Hubungi Admin via WhatsApp",
-    desc: "Diskusikan kebutuhan servis, ketersediaan sparepart Logitech, atau ukuran cetak langsung dengan tim WAWANCELLCOMP.",
-    primaryText: "Chat WhatsApp 0822-1188-2667",
-    actionType: "external",
-    actionPayload: `https://wa.me/${STORE_WA}?text=${encodeURIComponent("Halo WAWANCELLCOMP, saya ingin konsultasi layanan.")}`
-  }
-};
-
-// FAQ
-const FAQ_DATA = [
+// ==========================================================================
+// 3. PANDUAN CEPAT: DIAGNOSA MASALAH UMUM (RINGAN -> SEDANG -> BERAT)
+// ==========================================================================
+const DIAGNOSTIC_TOPICS = [
   {
-    q: "Apakah bisa konsultasi kerusakan laptop sebelum dibawa ke toko?",
-    a: "Bisa. Gunakan form Booking & Konsultasi di website ini, tuliskan keluhan dan unggah foto kerusakan (opsional), atau hubungi langsung WhatsApp kami di 0822-1188-2667."
+    id: "lemot_hang",
+    icon: "gauge",
+    title: "Laptop / PC Sangat Lambat, Hang, atau Blue Screen",
+    shortDesc: "Booting lama, aplikasi not responding, atau Windows sering error."
   },
   {
-    q: "Sparepart dan aksesoris wireless apa saja yang tersedia?",
-    a: "Kami menyediakan SSD (SATA/NVMe), HDD, RAM Laptop & PC, serta Keyboard dan Mouse Wireless original merek Logitech."
+    id: "panas_mati",
+    icon: "flame",
+    title: "Cepat Panas, Kipas Berisik, atau Mati Sendiri",
+    shortDesc: "Suhu bodi panas, kipas berdengung kencang, mati mendadak saat dipakai."
   },
   {
-    q: "Format file apa yang bisa dikirim untuk order percetakan?",
-    a: "Anda bisa mengunggah file JPG, PNG, maupun PDF langsung melalui form Order Percetakan. Untuk spanduk/banner berukuran besar, Anda juga bisa mengirimkan tautan Google Drive di kolom catatan."
+    id: "layar_lcd",
+    icon: "monitor-off",
+    title: "Layar Gelap, Bergaris, Berkedip, atau Pecah",
+    shortDesc: "Mesin menyala tetapi layar hitam, ada garis vertikal/horizontal, atau retak."
   },
   {
-    q: "Bagaimana cara memesan layanan Studio Foto atau Photobooth?",
-    a: "Klik menu Studio Foto di navigasi atas atau seksi Studio Foto—Anda akan langsung diarahkan ke portal khusus kami di photobooth.wawancellcomp.my.id."
+    id: "mati_total",
+    icon: "power-off",
+    title: "Mati Total atau Tidak Mau Mengisi Daya (Charging)",
+    shortDesc: "Tombol power ditekan tidak merespons atau indikator charger mati."
   },
   {
-    q: "Bagaimana cara mengecek status servis atau pesanan cetak saya?",
-    a: "Setelah mengirim form atau checkout, Anda akan menerima kode tiket (contoh: WWN-482910). Klik tombol 'Lacak Order' di bagian atas website dan masukkan kode tiket atau nomor WhatsApp Anda."
+    id: "input_aksesoris",
+    icon: "keyboard",
+    title: "Keyboard Mengetik Sendiri, Tombol Mati, atau Touchpad Error",
+    shortDesc: "Sebagian tombol tidak berfungsi, kursor bergerak sendiri, atau butuh wireless."
+  },
+  {
+    id: "cetak_studio",
+    icon: "printer",
+    title: "Kebutuhan Percetakan & Studio Foto / Photobooth",
+    shortDesc: "Cetak dokumen, spanduk, banner, foto, sertifikat, atau booking studio foto."
   }
 ];
 
+const DIAGNOSTIC_DETAILS = {
+  lemot_hang: {
+    tag: "DIAGNOSA PERFORMA & SISTEM",
+    title: "Laptop / PC Lambat, Hang, atau Sering Blue Screen",
+    summary:
+      "Berikut perkiraan tingkat kerusakan mulai dari ringan hingga berat beserta estimasi penanganan di WAWANCELLCOMP:",
+    levels: [
+      {
+        severity: "ringan",
+        label: "Kerusakan Ringan",
+        cause:
+          "File sampah menumpuk, virus/malware, aplikasi startup terlalu banyak, atau sistem Windows & driver korup.",
+        handling:
+          "Optimasi sistem, pembersihan virus, atau Instal Ulang Windows + Driver + Aplikasi Kerja (data aman di-backup terlebih dahulu).",
+        eta: "1 – 3 Jam • Est. mulai Rp 75.000"
+      },
+      {
+        severity: "sedang",
+        label: "Kerusakan Sedang",
+        cause:
+          "Hardisk (HDD) lama sudah melemah/bad sector (Disk 100%) atau kapasitas RAM terlalu kecil untuk aplikasi modern.",
+        handling:
+          "Upgrade ke SSD 256GB/512GB + cloning/instal bersih dan/atau penambahan RAM 8GB agar kecepatan naik hingga 5× lipat.",
+        eta: "2 – 5 Jam • Est. Rp 340.000 – Rp 465.000"
+      },
+      {
+        severity: "berat",
+        label: "Kerusakan Berat",
+        cause:
+          "Storage rusak parah sehingga gagal terbaca (butuh recovery khusus), atau kerusakan jalur chipset/memori pada motherboard.",
+        handling:
+          "Proses recovery data khusus di workshop & pemeriksaan mendalam rangkaian motherboard dengan persetujuan biaya sebelum pengerjaan.",
+        eta: "1 – 4 Hari Kerja • Cek Fisik Gratis"
+      }
+    ],
+    bookingNote: "Keluhan: Laptop/PC sangat lambat / hang / blue screen. Mohon dicek tingkat kerusakannya.",
+    recommendedBundleId: "bnd-ngebut",
+    recommendedFilter: "sparepart"
+  },
+
+  panas_mati: {
+    tag: "DIAGNOSA SUHU & PENDINGIN",
+    title: "Perangkat Cepat Panas (Overheat) atau Mati Mendadak",
+    summary:
+      "Panas berlebih yang dibiarkan dapat merembet ke kerusakan prosesor atau motherboard. Ini perkiraan kondisi dan penanganannya:",
+    levels: [
+      {
+        severity: "ringan",
+        label: "Kerusakan Ringan",
+        cause:
+          "Ventilasi udara tersumbat debu tebal dan thermal paste prosesor sudah mengering sehingga panas tidak tersalurkan.",
+        handling:
+          "Bongkar menyeluruh, pembersihan debu heatsink/kipas (deep cleaning), dan penggantian thermal paste kualitas tinggi.",
+        eta: "1 – 2 Jam • Est. Rp 85.000"
+      },
+      {
+        severity: "sedang",
+        label: "Kerusakan Sedang",
+        cause:
+          "Motor kipas (fan cooling) aus/macet total, atau sensor suhu/baterai sudah drop sehingga daya terputus saat beban berat.",
+        handling:
+          "Penggantian kipas cooling baru atau penggantian baterai yang sesuai tipe laptop disertai uji kestabilan suhu.",
+        eta: "1 – 2 Hari • Tergantung tipe unit"
+      },
+      {
+        severity: "berat",
+        label: "Kerusakan Berat",
+        cause:
+          "Overheat kronis mengakibatkan chip VGA/GPU atau komponen VRM/IC Power pada motherboard melemah atau short.",
+        handling:
+          "Perbaikan komponen SMD/IC motherboard oleh teknisi hardware setelah diagnosa alat ukur dan konfirmasi estimasi biaya.",
+        eta: "2 – 5 Hari Kerja • Cek Fisik Gratis"
+      }
+    ],
+    bookingNote: "Keluhan: Laptop/PC cepat panas, kipas berisik, atau sering mati sendiri.",
+    recommendedBundleId: null,
+    recommendedFilter: "service"
+  },
+
+  layar_lcd: {
+    tag: "DIAGNOSA DISPLAY & LAYAR",
+    title: "Layar Gelap, Bergaris, Berkedip, atau Retak",
+    summary:
+      "Layar bermasalah tidak selalu harus ganti panel baru. Teknisi kami selalu mengecek dari kemungkinan paling ringan terlebih dahulu:",
+    levels: [
+      {
+        severity: "ringan",
+        label: "Kerusakan Ringan",
+        cause:
+          "Driver grafis (VGA) error setelah update Windows, pengaturan display keliru, atau RAM kotor/longgar sehingga layar tidak tampil.",
+        handling:
+          "Reset CMOS/RAM, pembersihan pin memori, dan instal ulang driver VGA tanpa perlu penggantian sparepart.",
+        eta: "1 – 2 Jam • Est. Rp 50.000 – Rp 85.000"
+      },
+      {
+        severity: "sedang",
+        label: "Kerusakan Sedang",
+        cause:
+          "Kabel fleksibel LCD longgar/terjepit di engsel (layar berkedip saat buka-tutup) atau engsel casing mulai patah.",
+        handling:
+          "Perbaikan/penggantian kabel fleksibel LCD dan perapian dudukan engsel agar aman dibuka-tutup kembali.",
+        eta: "1 – 2 Hari • Est. mulai Rp 150.000"
+      },
+      {
+        severity: "berat",
+        label: "Kerusakan Berat",
+        cause:
+          "Panel LCD pecah, bergaris permanen, bercak hitam (dead pixel), atau jalur backlight / chip GPU pada motherboard rusak.",
+        handling:
+          "Penggantian panel LCD/LED baru bergaransi (HD/Full HD IPS) atau perbaikan rangkaian backlight motherboard.",
+        eta: "1 – 3 Hari Kerja • Cek Tipe Panel"
+      }
+    ],
+    bookingNote: "Keluhan: Layar laptop/monitor gelap, bergaris, berkedip, atau pecah.",
+    recommendedBundleId: null,
+    recommendedFilter: "service"
+  },
+
+  mati_total: {
+    tag: "DIAGNOSA POWER & MOTHERBOARD",
+    title: "Laptop / PC Mati Total atau Tidak Bisa Di-Charge",
+    summary:
+      "Gejala mati total memiliki rentang penyebab luas. Hindari menyalakan paksa berulang kali (terutama jika terkena air):",
+    levels: [
+      {
+        severity: "ringan",
+        label: "Kerusakan Ringan",
+        cause:
+          "Muatan listrik statis menumpuk, adaptor/charger putus kabel, atau tombol power / baterai perlu reset daya.",
+        handling:
+          "Uji tegangan adaptor, hard reset jalur daya/CMOS, serta pengecekan arus masuk secara transparan di depan pelanggan.",
+        eta: "30 Menit – 2 Jam • Mulai Rp 50.000"
+      },
+      {
+        severity: "sedang",
+        label: "Kerusakan Sedang",
+        cause:
+          "Adaptor charger rusak permanen, soket DC-In/port charger longgar, baterai rusak/kembung, atau Power Supply (PSU) PC mati.",
+        handling:
+          "Penggantian adaptor charger, penggantian baterai/PSU PC, atau soldering ulang port DC-In yang kendur.",
+        eta: "1 Hari Kerja • Konfirmasi harga awal"
+      },
+      {
+        severity: "berat",
+        label: "Kerusakan Berat",
+        cause:
+          "Short (konslet) pada jalur 3V/5V/19V motherboard, IC Charging/IC Power terbakar, atau korosi parah akibat tumpahan cairan.",
+        handling:
+          "Pembersihan korosi ultrasonik, pelacakan short dengan skematik, serta penggantian komponen IC/MOSFET motherboard.",
+        eta: "2 – 6 Hari Kerja • Cek Fisik Gratis"
+      }
+    ],
+    bookingNote: "Keluhan: Perangkat mati total / tidak mau mengisi daya. Mohon dicek kerusakan daya/motherboard.",
+    recommendedBundleId: null,
+    recommendedFilter: "service"
+  },
+
+  input_aksesoris: {
+    tag: "DIAGNOSA INPUT & AKSESORIS",
+    title: "Keyboard Mengetik Sendiri, Tombol Mati, atau Touchpad Error",
+    summary:
+      "Gangguan input sangat menghambat pekerjaan. Berikut perkiraan tingkat kerusakan serta opsi solusi cepat maupun permanen:",
+    levels: [
+      {
+        severity: "ringan",
+        label: "Kerusakan Ringan",
+        cause:
+          "Kotoran/debu menyelip di bawah tombol, driver touchpad/keyboard error, atau fleksibel keyboard sedikit bergeser.",
+        handling:
+          "Pembersihan tombol, pembaruan driver input, dan pemasangan ulang konektor fleksibel ke motherboard.",
+        eta: "1 – 2 Jam • Est. Rp 50.000 – Rp 75.000"
+      },
+      {
+        severity: "sedang",
+        label: "Kerusakan Sedang",
+        cause:
+          "Jalur membran keyboard internal konslet (mengetik sendiri/sebagian mati) atau mouse/keyboard lama sudah rusak.",
+        handling:
+          "Penggantian keyboard internal baru, ATAU solusi praktis bebas kabel dengan Logitech Wireless Keyboard & Mouse Original (ready stock).",
+        eta: "Langsung Siap / 1 Hari • Logitech mulai Rp 135.000"
+      },
+      {
+        severity: "berat",
+        label: "Kerusakan Berat",
+        cause:
+          "Tumpahan cairan merembes melewati keyboard hingga mengenai IC KBC (Keyboard Controller) atau port USB pada motherboard.",
+        handling:
+          "Pembersihan motherboard, perbaikan/penggantian IC KBC, serta penggantian unit keyboard internal baru.",
+        eta: "2 – 4 Hari Kerja • Cek Fisik Gratis"
+      }
+    ],
+    bookingNote: "Keluhan: Keyboard/touchpad bermasalah atau ingin konsultasi penggantian/aksesoris Logitech Wireless.",
+    recommendedBundleId: "bnd-workstation",
+    recommendedFilter: "sparepart"
+  },
+
+  cetak_studio: {
+    tag: "LAYANAN PERCETAKAN & STUDIO FOTO",
+    title: "Solusi Cepat Percetakan & Studio Foto WAWANCELLCOMP",
+    summary:
+      "Selain reparasi & sparepart, kami menangani seluruh kebutuhan cetak harian, acara, hingga dokumentasi studio foto:",
+    levels: [
+      {
+        severity: "ringan",
+        label: "Cetak Harian & Cepat",
+        cause: "Dokumen kantor, tugas, skripsi, jilid rapi, serta cetak pas foto / foto keluarga (2R–10R).",
+        handling:
+          "Kirim file PDF/JPG langsung via Form Order Percetakan di website ini — tanpa antre panjang, tinggal ambil saat selesai.",
+        eta: "Bisa Ditunggu / Hari Sama • Mulai Rp 20.000"
+      },
+      {
+        severity: "sedang",
+        label: "Cetak Event & Promosi",
+        cause: "Spanduk Flexi outdoor, X-Banner 60×160cm, hingga Sertifikat & Piagam kertas tebal (Art Carton/Linen).",
+        handling:
+          "Tersedia cetak satuan maupun Paket Cetak Event Lengkap (Spanduk + Banner + Sertifikat) dengan warna tajam resolusi tinggi.",
+        eta: "1 Hari Kerja • Paket Hemat Rp 235.000"
+      },
+      {
+        severity: "berat",
+        label: "Studio Foto & Photobooth",
+        cause: "Sesi foto studio personal, keluarga, wisuda, grup, atau sewa/booking Photobooth cetak instan.",
+        handling:
+          "Akses portal khusus Studio Foto kami di photobooth.wawancellcomp.my.id untuk melihat paket, jadwal, dan galeri.",
+        eta: "Booking Online 24/7 • Portal Resmi"
+      }
+    ],
+    isNonService: true,
+    bookingNote: "Kebutuhan Percetakan: Mohon informasi estimasi cetak dokumen/spanduk/banner/foto/sertifikat.",
+    recommendedBundleId: "bnd-event",
+    recommendedFilter: "percetakan"
+  }
+};
+
 // ==========================================================================
-// 3. STATE APLIKASI
+// 4. STATE APLIKASI & UTILITAS
 // ==========================================================================
 let cart = JSON.parse(localStorage.getItem("wwn_cart_v1") || "[]");
 let activeCatalogFilter = "all";
-let uploadedAttachment = null; // { url, name, resourceType }
+let uploadedAttachment = null;
 
-// ==========================================================================
-// 4. UTILITAS
-// ==========================================================================
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
 function formatRupiah(num) {
   return "Rp " + Number(num || 0).toLocaleString("id-ID");
+}
+
+function escapeHTML(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function generateTicketCode() {
@@ -563,8 +773,262 @@ function formatDateID(isoString) {
   }
 }
 
+// Inject gaya tambahan untuk kartu diagnosa Ringan / Sedang / Berat di Panduan Cepat
+function injectDiagnosticStyles() {
+  if (document.getElementById("wwn-diag-styles")) return;
+  const style = document.createElement("style");
+  style.id = "wwn-diag-styles";
+  style.textContent = `
+    .diag-topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .diag-topic-btn {
+      text-align: left;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f3f4f6;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.25s ease;
+    }
+    .diag-topic-btn:hover {
+      border-color: #c9a45c;
+      background: rgba(201, 164, 92, 0.1);
+      transform: translateY(-2px);
+    }
+    .diag-topic-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(201, 164, 92, 0.15);
+      border: 1px solid rgba(201, 164, 92, 0.35);
+      color: #e2c588;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .diag-topic-icon svg { width: 20px; height: 20px; }
+    .diag-topic-text strong { display: block; font-size: 0.94rem; color: #fff; margin-bottom: 4px; line-height: 1.35; }
+    .diag-topic-text span { display: block; font-size: 0.8rem; color: #a2adbd; line-height: 1.45; }
+
+    .diag-result-head { text-align: left; margin-bottom: 22px; }
+    .diag-result-head h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.95rem; color: #fff; line-height: 1.15; margin-bottom: 8px; }
+    .diag-result-head p { font-size: 0.9rem; color: #a2adbd; }
+
+    .diag-levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+    .diag-level-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .diag-level-card.lvl-ringan { border-top: 3px solid #22c55e; }
+    .diag-level-card.lvl-sedang { border-top: 3px solid #f59e0b; }
+    .diag-level-card.lvl-berat { border-top: 3px solid #ef4444; }
+
+    .diag-lvl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .lvl-ringan .diag-lvl-pill { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .lvl-sedang .diag-lvl-pill { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .lvl-berat .diag-lvl-pill { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+    .diag-block-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #e2c588;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .diag-block-text {
+      font-size: 0.83rem;
+      color: rgba(243, 244, 246, 0.88);
+      line-height: 1.5;
+    }
+    .diag-eta-bar {
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e2c588;
+    }
+    .diag-disclaimer {
+      font-size: 0.78rem;
+      color: #a2adbd;
+      background: rgba(201, 164, 92, 0.08);
+      border: 1px solid rgba(201, 164, 92, 0.25);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .diag-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-start;
+    }
+    @media (max-width: 860px) {
+      .diag-levels-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .diag-topic-grid { grid-template-columns: 1fr; }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 // ==========================================================================
-// 5. NAVBAR, SCROLL REVEAL & HERO 3D / MODE SWITCHER
+// 5. SINKRONISASI DATA LIVE DARI FIREBASE (SETTING.HTML)
+// ==========================================================================
+function applySiteConfigToDOM() {
+  // Brand & Logo
+  $$(".brand-img").forEach((img) => {
+    if (SITE_CONFIG.logoUrl) img.src = SITE_CONFIG.logoUrl;
+  });
+  $$(".visual-emblem").forEach((img) => {
+    if (SITE_CONFIG.logoUrl) img.src = SITE_CONFIG.logoUrl;
+  });
+  $$(".brand-name").forEach((el) => (el.textContent = SITE_CONFIG.brandName));
+  const navSub = document.querySelector(".navbar .brand-sub");
+  if (navSub) navSub.textContent = SITE_CONFIG.brandSub;
+
+  // Studio Foto URL di semua tautan
+  $$('a[href*="photobooth.wawancellcomp.my.id"]').forEach((a) => {
+    a.href = SITE_CONFIG.studioUrl;
+  });
+  const studioCtaSpan = document.querySelector("#layanan-studio .btn-gold span");
+  if (studioCtaSpan) {
+    studioCtaSpan.textContent = `Buka ${SITE_CONFIG.studioUrl.replace(/^https?:\/\//, "")}`;
+  }
+
+  // Status Booking di Panel Service
+  const statusPill = document.querySelector("#layanan-service .status-pill");
+  if (statusPill) {
+    statusPill.innerHTML = `<span class="pulse-dot"></span> ${escapeHTML(SITE_CONFIG.bookingStatusText || "Menerima Booking")}`;
+  }
+
+  // Kontak & WhatsApp
+  const waBtn = document.querySelector(".wa-capsule-btn");
+  if (waBtn) {
+    waBtn.href = `https://wa.me/${SITE_CONFIG.waNumber}?text=${encodeURIComponent(
+      `Halo ${SITE_CONFIG.brandName}, saya ingin konsultasi layanan.`
+    )}`;
+    const waStrong = waBtn.querySelector(".wa-text strong");
+    if (waStrong) waStrong.textContent = SITE_CONFIG.waDisplay;
+  }
+
+  const contactDesc = document.querySelector("#kontak .contact-left .editorial-desc");
+  if (contactDesc) {
+    contactDesc.innerHTML = `Kunjungi toko kami di <strong>${escapeHTML(SITE_CONFIG.address)}</strong> atau hubungi tim kami langsung via WhatsApp.`;
+  }
+
+  const mailLink = document.querySelector('#kontak a[href^="mailto:"]');
+  if (mailLink) {
+    mailLink.href = `mailto:${SITE_CONFIG.email}`;
+    mailLink.innerHTML = `<i data-lucide="mail"></i> ${escapeHTML(SITE_CONFIG.email)}`;
+  }
+
+  // Footer Lokasi & Jam Buka
+  const footerHours = document.querySelector(".footer-hours");
+  if (footerHours) {
+    footerHours.textContent = SITE_CONFIG.hours;
+    const addrEl = footerHours.previousElementSibling;
+    if (addrEl && addrEl.tagName === "P") {
+      addrEl.textContent = SITE_CONFIG.address;
+    }
+  }
+
+  // Refresh tampilan hero mode aktif
+  const activeModeBtn = document.querySelector(".hero-mode-btn.active");
+  setHeroMode(activeModeBtn?.dataset.mode || "service");
+  refreshIcons();
+}
+
+async function syncLiveDataFromFirebase() {
+  try {
+    const dbRef = ref(db);
+    const [cfgSnap, catSnap, bndSnap, testiSnap, faqSnap] = await Promise.all([
+      get(child(dbRef, `${DB_ROOT}/config`)).catch(() => null),
+      get(child(dbRef, `${DB_ROOT}/catalog`)).catch(() => null),
+      get(child(dbRef, `${DB_ROOT}/bundles`)).catch(() => null),
+      get(child(dbRef, `${DB_ROOT}/testimonials`)).catch(() => null),
+      get(child(dbRef, `${DB_ROOT}/faq`)).catch(() => null)
+    ]);
+
+    if (cfgSnap && cfgSnap.exists()) {
+      SITE_CONFIG = { ...SITE_CONFIG, ...cfgSnap.val() };
+      applySiteConfigToDOM();
+    }
+
+    if (catSnap && catSnap.exists()) {
+      const rawCat = catSnap.val();
+      const arr = Array.isArray(rawCat) ? rawCat : Object.values(rawCat);
+      if (arr.length > 0) {
+        CATALOG_ITEMS = arr.filter((item) => item && item.active !== false);
+        renderCatalog(activeCatalogFilter);
+      }
+    }
+
+    if (bndSnap && bndSnap.exists()) {
+      const rawBnd = bndSnap.val();
+      const arr = Array.isArray(rawBnd) ? rawBnd : Object.values(rawBnd);
+      if (arr.length > 0) {
+        BUNDLES = arr;
+        renderBundles();
+      }
+    }
+
+    if (testiSnap && testiSnap.exists()) {
+      const rawTesti = testiSnap.val();
+      const arr = Array.isArray(rawTesti) ? rawTesti : Object.values(rawTesti);
+      if (arr.length > 0) {
+        TESTIMONIALS = arr;
+        renderTestimonials();
+      }
+    }
+
+    if (faqSnap && faqSnap.exists()) {
+      const rawFaq = faqSnap.val();
+      const arr = Array.isArray(rawFaq) ? rawFaq : Object.values(rawFaq);
+      if (arr.length > 0) {
+        FAQ_DATA = arr;
+        renderFAQ();
+      }
+    }
+  } catch (err) {
+    console.warn("Menggunakan data bawaan lokal (Firebase config belum diinisialisasi):", err);
+  }
+}
+
+// ==========================================================================
+// 6. NAVBAR, SCROLL REVEAL & HERO 3D / MODE SWITCHER
 // ==========================================================================
 function initNavbar() {
   const navbar = $("#navbar");
@@ -612,12 +1076,18 @@ function setHeroMode(modeKey) {
   heroSection.classList.remove("theme-service", "theme-sparepart", "theme-percetakan", "theme-studio");
   heroSection.classList.add(data.themeClass);
 
-  $("#heroBadge").innerHTML = `<span class="pulse-dot"></span><span>${data.badge}</span>`;
-  $("#heroTitle").innerHTML = data.title;
-  $("#heroSubtitle").textContent = data.subtitle;
+  const badgeVal = typeof data.badge === "function" ? data.badge() : data.badge;
+  const titleVal = typeof data.title === "function" ? data.title() : data.title;
+  const subVal = typeof data.subtitle === "function" ? data.subtitle() : data.subtitle;
+  const primaryHref =
+    typeof data.ctaPrimaryHref === "function" ? data.ctaPrimaryHref() : data.ctaPrimaryHref;
+
+  $("#heroBadge").innerHTML = `<span class="pulse-dot"></span><span>${escapeHTML(badgeVal)}</span>`;
+  $("#heroTitle").innerHTML = titleVal;
+  $("#heroSubtitle").textContent = subVal;
 
   const ctaPrimary = $("#heroCtaPrimary");
-  ctaPrimary.href = data.ctaPrimaryHref;
+  ctaPrimary.href = primaryHref;
   if (data.ctaPrimaryExternal) {
     ctaPrimary.target = "_blank";
     ctaPrimary.rel = "noopener";
@@ -651,7 +1121,6 @@ function initHeroInteractive() {
     btn.addEventListener("click", () => setHeroMode(btn.dataset.mode));
   });
 
-  // Efek 3D Tilt ringan pada kartu showcase Hero
   const card = $("#heroVisualCard");
   if (!card) return;
 
@@ -659,8 +1128,8 @@ function initHeroInteractive() {
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const rotateY = ((x / rect.width) - 0.5) * 14;
-    const rotateX = ((y / rect.height) - 0.5) * -14;
+    const rotateY = (x / rect.width - 0.5) * 14;
+    const rotateX = (y / rect.height - 0.5) * -14;
     card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
   });
 
@@ -670,7 +1139,7 @@ function initHeroInteractive() {
 }
 
 // ==========================================================================
-// 6. KATALOG & PAKET BUNDLING
+// 7. KATALOG, BUNDLING & TESTIMONI
 // ==========================================================================
 function renderCatalog(filter = "all") {
   activeCatalogFilter = filter;
@@ -688,23 +1157,23 @@ function renderCatalog(filter = "all") {
       <article class="catalog-card">
         <div>
           <div class="catalog-card-top">
-            <span class="catalog-cat-tag">${item.categoryLabel}</span>
-            <span class="catalog-brand-badge">${item.brand}</span>
+            <span class="catalog-cat-tag">${escapeHTML(item.categoryLabel)}</span>
+            <span class="catalog-brand-badge">${escapeHTML(item.brand)}</span>
           </div>
           <div class="catalog-icon-box">
-            <i data-lucide="${item.icon}"></i>
+            <i data-lucide="${escapeHTML(item.icon || "box")}"></i>
           </div>
-          <h3 class="catalog-title">${item.name}</h3>
-          <p class="catalog-desc">${item.desc}</p>
+          <h3 class="catalog-title">${escapeHTML(item.name)}</h3>
+          <p class="catalog-desc">${escapeHTML(item.desc)}</p>
         </div>
 
         <div>
           <div class="catalog-price-row">
             <span class="catalog-price">${formatRupiah(item.price)}</span>
-            <span class="catalog-unit">${item.unit}</span>
+            <span class="catalog-unit">${escapeHTML(item.unit)}</span>
           </div>
           <div class="catalog-card-actions">
-            <button type="button" class="btn btn-dark btn-sm" data-add-cart="${item.id}">
+            <button type="button" class="btn btn-dark btn-sm" data-add-cart="${escapeHTML(item.id)}">
               <i data-lucide="plus"></i> Keranjang
             </button>
           </div>
@@ -721,7 +1190,7 @@ function renderCatalog(filter = "all") {
   grid.querySelectorAll("[data-add-cart]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const item = CATALOG_ITEMS.find((i) => i.id === btn.dataset.addCart);
-      if (item) addToCart({ id: item.id, name: item.name, price: item.price });
+      if (item) addToCart({ id: item.id, name: item.name, price: Number(item.price) });
     });
   });
 
@@ -733,15 +1202,16 @@ function renderBundles() {
   if (!container) return;
 
   container.innerHTML = BUNDLES.map((b) => {
-    const saveAmount = b.oldPrice - b.price;
+    const saveAmount = Math.max(0, Number(b.oldPrice) - Number(b.price));
+    const itemsArr = Array.isArray(b.items) ? b.items : [];
     return `
       <article class="bundle-card ${b.featured ? "featured" : ""}">
         <div>
-          <span class="bundle-badge">${b.badge}</span>
-          <h3 class="bundle-title">${b.title}</h3>
-          <p class="bundle-desc">${b.desc}</p>
+          <span class="bundle-badge">${escapeHTML(b.badge)}</span>
+          <h3 class="bundle-title">${escapeHTML(b.title)}</h3>
+          <p class="bundle-desc">${escapeHTML(b.desc)}</p>
           <ul class="bundle-items-list">
-            ${b.items.map((it) => `<li><i data-lucide="check-circle-2"></i><span>${it}</span></li>`).join("")}
+            ${itemsArr.map((it) => `<li><i data-lucide="check-circle-2"></i><span>${escapeHTML(it)}</span></li>`).join("")}
           </ul>
         </div>
         <div>
@@ -750,7 +1220,7 @@ function renderBundles() {
             <span class="bundle-save-tag">Hemat ${formatRupiah(saveAmount)}</span>
             <span class="bundle-new-price">${formatRupiah(b.price)}</span>
           </div>
-          <button type="button" class="btn btn-gold btn-block" data-add-bundle="${b.id}">
+          <button type="button" class="btn btn-gold btn-block" data-add-bundle="${escapeHTML(b.id)}">
             Pilih Paket Ini
           </button>
         </div>
@@ -762,7 +1232,7 @@ function renderBundles() {
     btn.addEventListener("click", () => {
       const bundle = BUNDLES.find((b) => b.id === btn.dataset.addBundle);
       if (bundle) {
-        addToCart({ id: bundle.id, name: bundle.title, price: bundle.price });
+        addToCart({ id: bundle.id, name: bundle.title, price: Number(bundle.price) });
         openCartDrawer();
       }
     });
@@ -771,128 +1241,179 @@ function renderBundles() {
   refreshIcons();
 }
 
+function renderTestimonials() {
+  const grid = document.querySelector("#testimoni .testimonial-grid");
+  if (!grid || !TESTIMONIALS.length) return;
+
+  grid.innerHTML = TESTIMONIALS.map((t) => {
+    const starsCount = Math.min(5, Math.max(1, Number(t.rating || 5)));
+    const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
+    return `
+      <article class="testi-card">
+        <div class="stars">${stars}</div>
+        <p>"${escapeHTML(t.text)}"</p>
+        <div class="testi-author">
+          <strong>${escapeHTML(t.name)}</strong>
+          <span>${escapeHTML(t.service)}</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
 function initQuickJumpLinks() {
   $$(".catalog-filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => renderCatalog(btn.dataset.filter));
   });
 
   $$("[data-jump-filter]").forEach((el) => {
-    el.addEventListener("click", () => {
-      renderCatalog(el.dataset.jumpFilter);
-    });
+    el.addEventListener("click", () => renderCatalog(el.dataset.jumpFilter));
   });
 
   $$("[data-preselect-booking]").forEach((el) => {
-    el.addEventListener("click", () => {
-      setBookingTab(el.dataset.preselectBooking);
-    });
+    el.addEventListener("click", () => setBookingTab(el.dataset.preselectBooking));
   });
 }
 
 // ==========================================================================
-// 7. KUIS REKOMENDASI INTERAKTIF
+// 8. PANDUAN CEPAT: DIAGNOSA KERUSAKAN RINGAN -> SEDANG -> BERAT
 // ==========================================================================
-function renderQuizStep1() {
+function renderDiagnosticMenu() {
   const stepsEl = $("#quizStepsContainer");
   const resultEl = $("#quizResultContainer");
+  if (!stepsEl || !resultEl) return;
+
   stepsEl.classList.remove("hidden");
   resultEl.classList.add("hidden");
 
   stepsEl.innerHTML = `
-    <span class="quiz-step-label">${QUIZ_STEP_1.stepLabel}</span>
-    <h3 class="quiz-question">${QUIZ_STEP_1.question}</h3>
-    <div class="quiz-options-grid">
-      ${QUIZ_STEP_1.options
-        .map(
-          (opt) => `
-        <button type="button" class="quiz-option-btn" data-q1="${opt.id}">
-          <strong>${opt.title}</strong>
-          <span>${opt.desc}</span>
+    <span class="quiz-step-label">PANDUAN CEPAT &amp; PERKIRAAN DIAGNOSA</span>
+    <h3 class="quiz-question">Pilih masalah umum yang sedang Anda alami:</h3>
+    <div class="diag-topic-grid">
+      ${DIAGNOSTIC_TOPICS.map(
+        (t) => `
+        <button type="button" class="diag-topic-btn" data-diag-id="${t.id}">
+          <div class="diag-topic-icon"><i data-lucide="${t.icon}"></i></div>
+          <div class="diag-topic-text">
+            <strong>${t.title}</strong>
+            <span>${t.shortDesc}</span>
+          </div>
         </button>
       `
-        )
-        .join("")}
+      ).join("")}
     </div>
   `;
 
-  stepsEl.querySelectorAll("[data-q1]").forEach((btn) => {
-    btn.addEventListener("click", () => renderQuizStep2(btn.dataset.q1));
+  stepsEl.querySelectorAll("[data-diag-id]").forEach((btn) => {
+    btn.addEventListener("click", () => renderDiagnosticResult(btn.dataset.diagId));
   });
+
+  refreshIcons();
 }
 
-function renderQuizStep2(step1Key) {
-  const stepData = QUIZ_STEP_2[step1Key];
-  if (!stepData) return;
-  const stepsEl = $("#quizStepsContainer");
-
-  stepsEl.innerHTML = `
-    <span class="quiz-step-label">${stepData.stepLabel}</span>
-    <h3 class="quiz-question">${stepData.question}</h3>
-    <div class="quiz-options-grid">
-      ${stepData.options
-        .map(
-          (opt) => `
-        <button type="button" class="quiz-option-btn" data-q2="${opt.id}">
-          <strong>${opt.title}</strong>
-          <span>${opt.desc}</span>
-        </button>
-      `
-        )
-        .join("")}
-    </div>
-    <div style="margin-top:18px;">
-      <button type="button" class="btn btn-outline-light btn-sm" id="quizBackBtn">← Kembali</button>
-    </div>
-  `;
-
-  $("#quizBackBtn")?.addEventListener("click", renderQuizStep1);
-  stepsEl.querySelectorAll("[data-q2]").forEach((btn) => {
-    btn.addEventListener("click", () => renderQuizResult(btn.dataset.q2));
-  });
-}
-
-function renderQuizResult(resultKey) {
-  const res = QUIZ_RESULTS[resultKey];
-  if (!res) return;
+function renderDiagnosticResult(topicId) {
+  const detail = DIAGNOSTIC_DETAILS[topicId];
+  if (!detail) return;
 
   $("#quizStepsContainer").classList.add("hidden");
   const resultEl = $("#quizResultContainer");
   resultEl.classList.remove("hidden");
 
+  const bundleObj = detail.recommendedBundleId
+    ? BUNDLES.find((b) => b.id === detail.recommendedBundleId)
+    : null;
+
   resultEl.innerHTML = `
-    <div class="quiz-result-box">
-      <span class="quiz-result-tag">${res.tag}</span>
-      <h3 class="quiz-result-title">${res.title}</h3>
-      <p class="quiz-result-desc">${res.desc}</p>
-      <div class="quiz-result-actions">
-        <button type="button" class="btn btn-gold" id="quizActionBtn">${res.primaryText}</button>
-        <button type="button" class="btn btn-outline-light" id="quizRestartBtn">Ulangi Panduan</button>
-      </div>
+    <div class="diag-result-head">
+      <span class="quiz-result-tag">${detail.tag}</span>
+      <h3>${detail.title}</h3>
+      <p>${detail.summary}</p>
+    </div>
+
+    <div class="diag-levels-grid">
+      ${detail.levels
+        .map(
+          (lvl) => `
+        <div class="diag-level-card lvl-${lvl.severity}">
+          <div>
+            <span class="diag-lvl-pill">${lvl.label}</span>
+            <div style="margin-top:12px;">
+              <span class="diag-block-label">${detail.isNonService ? "Cakupan Layanan" : "Perkiraan Kerusakan"}</span>
+              <p class="diag-block-text">${lvl.cause}</p>
+            </div>
+            <div style="margin-top:12px;">
+              <span class="diag-block-label">Penanganan di ${escapeHTML(SITE_CONFIG.brandName)}</span>
+              <p class="diag-block-text">${lvl.handling}</p>
+            </div>
+          </div>
+          <div class="diag-eta-bar">${lvl.eta}</div>
+        </div>
+      `
+        )
+        .join("")}
+    </div>
+
+    <div class="diag-disclaimer">
+      <strong>Catatan:</strong> Perkiraan di atas bersifat panduan awal. Kepastian kerusakan &amp; rincian biaya akan dikonfirmasikan terlebih dahulu setelah pengecekan fisik oleh teknisi ${escapeHTML(SITE_CONFIG.brandName)}.
+    </div>
+
+    <div class="diag-actions-row">
+      <button type="button" class="btn btn-gold" id="diagBookBtn">
+        <i data-lucide="calendar-check"></i>
+        <span>${detail.isNonService ? "Order Percetakan Sekarang" : "Booking Servis & Cek Fisik"}</span>
+      </button>
+
+      ${
+        bundleObj
+          ? `<button type="button" class="btn btn-outline-light" id="diagBundleBtn">
+               <i data-lucide="package"></i>
+               <span>Pilih ${escapeHTML(bundleObj.title)}</span>
+             </button>`
+          : ""
+      }
+
+      ${
+        detail.isNonService
+          ? `<a href="${escapeHTML(SITE_CONFIG.studioUrl)}" target="_blank" rel="noopener" class="btn btn-outline-light">
+               <i data-lucide="camera"></i>
+               <span>Buka Studio Foto</span>
+             </a>`
+          : `<a href="https://wa.me/${SITE_CONFIG.waNumber}?text=${encodeURIComponent(
+              `Halo ${SITE_CONFIG.brandName}, saya baru cek Panduan Cepat untuk masalah: ${detail.title}. Ingin konsultasi lebih lanjut.`
+            )}" target="_blank" rel="noopener" class="btn btn-outline-light">
+               <i data-lucide="message-circle"></i>
+               <span>Konsultasi WA</span>
+             </a>`
+      }
+
+      <button type="button" class="btn btn-outline-light" id="diagBackBtn">
+        ← Pilih Masalah Lain
+      </button>
     </div>
   `;
 
-  $("#quizRestartBtn")?.addEventListener("click", renderQuizStep1);
-  $("#quizActionBtn")?.addEventListener("click", () => {
-    if (res.actionType === "add_bundle") {
-      const b = BUNDLES.find((x) => x.id === res.actionPayload);
-      if (b) {
-        addToCart({ id: b.id, name: b.title, price: b.price });
-        openCartDrawer();
-      }
-    } else if (res.actionType === "booking") {
-      setBookingTab(res.actionPayload);
-      $("#booking-form-section")?.scrollIntoView({ behavior: "smooth" });
-    } else if (res.actionType === "filter") {
-      renderCatalog(res.actionPayload);
-      $("#katalog")?.scrollIntoView({ behavior: "smooth" });
-    } else if (res.actionType === "external") {
-      window.open(res.actionPayload, "_blank", "noopener");
+  $("#diagBackBtn")?.addEventListener("click", renderDiagnosticMenu);
+
+  $("#diagBookBtn")?.addEventListener("click", () => {
+    setBookingTab(detail.isNonService ? "percetakan" : "service");
+    const notesEl = $("#bkNotes");
+    if (notesEl) notesEl.value = detail.bookingNote;
+    $("#booking-form-section")?.scrollIntoView({ behavior: "smooth" });
+    showToast("Keluhan sudah diisi otomatis ke form booking.", "info");
+  });
+
+  $("#diagBundleBtn")?.addEventListener("click", () => {
+    if (bundleObj) {
+      addToCart({ id: bundleObj.id, name: bundleObj.title, price: Number(bundleObj.price) });
+      openCartDrawer();
     }
   });
+
+  refreshIcons();
 }
 
 // ==========================================================================
-// 8. CLOUDINARY UPLOAD & BOOKING FORM -> FIREBASE REALTIME DATABASE
+// 9. CLOUDINARY UPLOAD & BOOKING FORM -> FIREBASE REALTIME DATABASE
 // ==========================================================================
 function setBookingTab(type) {
   const isPrint = type === "percetakan";
@@ -929,16 +1450,11 @@ async function uploadToCloudinary(file) {
   formData.append("upload_preset", CLOUDINARY_CONFIG.uploadPreset);
   formData.append("folder", "wawancellcomp");
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    body: formData
-  });
-
+  const response = await fetch(endpoint, { method: "POST", body: formData });
   if (!response.ok) {
     const errText = await response.text();
     throw new Error(`Upload Cloudinary gagal (${response.status}): ${errText}`);
   }
-
   return await response.json();
 }
 
@@ -957,7 +1473,6 @@ function initBookingForm() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Batas aman 10MB
     if (file.size > 10 * 1024 * 1024) {
       statusEl.className = "upload-status error";
       statusEl.textContent = "Ukuran file maksimal 10MB. Untuk file lebih besar, cantumkan link Google Drive di catatan.";
@@ -985,7 +1500,7 @@ function initBookingForm() {
         <div class="upload-preview-chip">
           ${isImage ? `<img src="${res.secure_url}" alt="Preview" class="upload-preview-thumb" />` : `<i data-lucide="file-check"></i>`}
           <div style="flex:1;overflow:hidden;">
-            <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${file.name}</strong>
+            <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(file.name)}</strong>
             <a href="${res.secure_url}" target="_blank" rel="noopener" style="text-decoration:underline;font-size:0.78rem;">Lihat file terunggah</a>
           </div>
         </div>
@@ -1037,17 +1552,18 @@ function initBookingForm() {
       attachmentUrl: uploadedAttachment?.url || "",
       attachmentName: uploadedAttachment?.name || "",
       status: "Diterima",
+      adminNote: "",
+      estimatedCost: "",
       createdAt: new Date().toISOString()
     };
 
     try {
-      await set(ref(db, `${RTDB_NODE}/${ticketCode}`), payload);
+      await set(ref(db, `${RTDB_TICKETS}/${ticketCode}`), payload);
       saveLocalTicketBackup(payload);
 
-      // Tampilkan kotak sukses + link WhatsApp otomatis
       $("#bkGeneratedCode").textContent = ticketCode;
       const waMsg = [
-        `Halo WAWANCELLCOMP, saya telah mengirim *${payload.orderKind}* melalui wawancellcomp.my.id.`,
+        `Halo ${SITE_CONFIG.brandName}, saya telah mengirim *${payload.orderKind}* melalui wawancellcomp.my.id.`,
         ``,
         `Kode Tiket: *${ticketCode}*`,
         `Nama: ${name}`,
@@ -1060,13 +1576,13 @@ function initBookingForm() {
         .filter(Boolean)
         .join("\n");
 
-      $("#bkWaConfirmBtn").href = `https://wa.me/${STORE_WA}?text=${encodeURIComponent(waMsg)}`;
+      $("#bkWaConfirmBtn").href = `https://wa.me/${SITE_CONFIG.waNumber}?text=${encodeURIComponent(waMsg)}`;
       form.classList.add("hidden");
       $("#bkSuccessBox").classList.remove("hidden");
       showToast(`Tiket ${ticketCode} berhasil terdaftar!`, "success");
     } catch (err) {
       console.error("Firebase save error:", err);
-      showToast("Gagal menyimpan ke Firebase. Periksa aturan Realtime Database Anda.", "error");
+      showToast("Gagal menyimpan ke Firebase. Periksa Rules Realtime Database Anda.", "error");
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = `<i data-lucide="send"></i><span>Kirim &amp; Dapatkan Kode Tiket</span>`;
@@ -1085,7 +1601,6 @@ function initBookingForm() {
   });
 }
 
-// Backup lokal agar pengguna tetap cepat mengecek tiket barunya
 function saveLocalTicketBackup(ticketObj) {
   const existing = JSON.parse(localStorage.getItem("wwn_tickets_cache") || "[]");
   existing.unshift(ticketObj);
@@ -1093,7 +1608,7 @@ function saveLocalTicketBackup(ticketObj) {
 }
 
 // ==========================================================================
-// 9. KERANJANG BELANJA & QUICK CHECKOUT -> FIREBASE REALTIME DATABASE
+// 10. KERANJANG BELANJA & QUICK CHECKOUT -> FIREBASE REALTIME DATABASE
 // ==========================================================================
 function persistCart() {
   localStorage.setItem("wwn_cart_v1", JSON.stringify(cart));
@@ -1127,7 +1642,7 @@ function removeFromCart(id) {
 }
 
 function getCartTotal() {
-  return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  return cart.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
 }
 
 function renderCart() {
@@ -1151,14 +1666,14 @@ function renderCart() {
       (item) => `
       <div class="cart-item">
         <div class="cart-item-info">
-          <strong>${item.name}</strong>
+          <strong>${escapeHTML(item.name)}</strong>
           <span>${formatRupiah(item.price)}</span>
         </div>
         <div class="cart-item-controls">
-          <button type="button" class="qty-btn" data-qty-minus="${item.id}" aria-label="Kurangi">−</button>
+          <button type="button" class="qty-btn" data-qty-minus="${escapeHTML(item.id)}" aria-label="Kurangi">−</button>
           <span class="qty-val">${item.qty}</span>
-          <button type="button" class="qty-btn" data-qty-plus="${item.id}" aria-label="Tambah">+</button>
-          <button type="button" class="remove-item-btn" data-remove-id="${item.id}" aria-label="Hapus">
+          <button type="button" class="qty-btn" data-qty-plus="${escapeHTML(item.id)}" aria-label="Tambah">+</button>
+          <button type="button" class="remove-item-btn" data-remove-id="${escapeHTML(item.id)}" aria-label="Hapus">
             <i data-lucide="trash-2" class="icon-xs"></i>
           </button>
         </div>
@@ -1198,7 +1713,7 @@ function openCheckoutModal() {
       .map(
         (i) => `
       <div class="co-summary-row">
-        <span>${i.name} × ${i.qty}</span>
+        <span>${escapeHTML(i.name)} × ${i.qty}</span>
         <strong>${formatRupiah(i.price * i.qty)}</strong>
       </div>
     `
@@ -1246,7 +1761,7 @@ function initCartAndCheckout() {
     const itemsCopy = cart.map((i) => ({
       name: i.name,
       qty: i.qty,
-      price: i.price
+      price: Number(i.price)
     }));
 
     const payload = {
@@ -1262,15 +1777,17 @@ function initCartAndCheckout() {
       items: itemsCopy,
       total,
       status: "Diterima",
+      adminNote: "",
+      estimatedCost: formatRupiah(total),
       createdAt: new Date().toISOString()
     };
 
     try {
-      await set(ref(db, `${RTDB_NODE}/${ticketCode}`), payload);
+      await set(ref(db, `${RTDB_TICKETS}/${ticketCode}`), payload);
       saveLocalTicketBackup(payload);
 
       const waLines = [
-        `Halo WAWANCELLCOMP, saya telah melakukan *Checkout Pesanan* di wawancellcomp.my.id.`,
+        `Halo ${SITE_CONFIG.brandName}, saya telah melakukan *Checkout Pesanan* di wawancellcomp.my.id.`,
         ``,
         `Kode Pesanan: *${ticketCode}*`,
         `Nama: ${name}`,
@@ -1284,7 +1801,7 @@ function initCartAndCheckout() {
       ];
 
       $("#coOrderCode").textContent = ticketCode;
-      $("#coWaLink").href = `https://wa.me/${STORE_WA}?text=${encodeURIComponent(waLines.join("\n"))}`;
+      $("#coWaLink").href = `https://wa.me/${SITE_CONFIG.waNumber}?text=${encodeURIComponent(waLines.join("\n"))}`;
 
       cart = [];
       persistCart();
@@ -1294,7 +1811,7 @@ function initCartAndCheckout() {
       showToast(`Pesanan ${ticketCode} tersimpan!`, "success");
     } catch (err) {
       console.error("Checkout Firebase error:", err);
-      showToast("Gagal menyimpan pesanan ke Firebase. Coba lagi.", "error");
+      showToast("Gagal menyimpan pesanan ke Firebase. Periksa Rules database.", "error");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "Konfirmasi Pesanan";
@@ -1303,7 +1820,7 @@ function initCartAndCheckout() {
 }
 
 // ==========================================================================
-// 10. LACAK ORDER REAL-TIME (FIREBASE REALTIME DATABASE)
+// 11. LACAK ORDER REAL-TIME (AMAN DENGAN PRODUCTION RULES)
 // ==========================================================================
 function getStatusBadgeClass(status = "") {
   const s = status.toLowerCase();
@@ -1315,7 +1832,7 @@ function getStatusBadgeClass(status = "") {
 function renderTrackCards(records) {
   const resultEl = $("#trackResult");
   if (!records || records.length === 0) {
-    resultEl.innerHTML = `<p class="track-placeholder">Data tidak ditemukan. Pastikan kode tiket (mis. <strong>WWN-123456</strong>) atau nomor WhatsApp sudah sesuai.</p>`;
+    resultEl.innerHTML = `<p class="track-placeholder">Data tidak ditemukan. Masukkan <strong>Kode Tiket</strong> Anda secara lengkap (contoh: <strong>WWN-482910</strong>).</p>`;
     return;
   }
 
@@ -1325,25 +1842,31 @@ function renderTrackCards(records) {
       <div class="track-card">
         <div class="track-card-head">
           <div>
-            <strong>${r.ticketCode}</strong>
-            <div style="font-size:0.78rem;color:#545d6c;">${r.orderKind || "Order"}</div>
+            <strong>${escapeHTML(r.ticketCode)}</strong>
+            <div style="font-size:0.78rem;color:#545d6c;">${escapeHTML(r.orderKind || "Order")}</div>
           </div>
-          <span class="track-status-badge ${getStatusBadgeClass(r.status)}">${r.status || "Diterima"}</span>
+          <span class="track-status-badge ${getStatusBadgeClass(r.status)}">${escapeHTML(r.status || "Diterima")}</span>
         </div>
 
         <div class="track-meta-grid">
-          <div><span>Pelanggan</span><strong>${r.name || "-"}</strong></div>
+          <div><span>Pelanggan</span><strong>${escapeHTML(r.name || "-")}</strong></div>
           <div><span>Waktu Masuk</span><strong>${formatDateID(r.createdAt)}</strong></div>
-          <div><span>Layanan / Item</span><strong>${r.subject || r.category || "-"}</strong></div>
-          <div><span>${r.total ? "Estimasi Total" : "Jadwal"}</span><strong>${r.total ? formatRupiah(r.total) : (r.schedule || "-")}</strong></div>
+          <div><span>Layanan / Item</span><strong>${escapeHTML(r.subject || r.category || "-")}</strong></div>
+          <div><span>${r.estimatedCost || r.total ? "Estimasi Biaya" : "Jadwal"}</span><strong>${escapeHTML(r.estimatedCost || (r.total ? formatRupiah(r.total) : (r.schedule || "-")))}</strong></div>
         </div>
 
-        ${r.notes ? `<p style="font-size:0.82rem;color:#545d6c;margin-bottom:10px;"><strong>Catatan:</strong> ${r.notes}</p>` : ""}
+        ${r.notes ? `<p style="font-size:0.82rem;color:#545d6c;margin-bottom:8px;"><strong>Keluhan / Catatan:</strong> ${escapeHTML(r.notes)}</p>` : ""}
+
+        ${
+          r.adminNote
+            ? `<p style="font-size:0.82rem;color:#141820;background:#fef3c7;padding:9px 12px;border-radius:8px;margin-bottom:10px;"><strong>Update Teknisi / Admin:</strong> ${escapeHTML(r.adminNote)}</p>`
+            : ""
+        }
 
         ${
           r.attachmentUrl
-            ? `<a href="${r.attachmentUrl}" target="_blank" rel="noopener" class="track-attachment-link">
-                 <i data-lucide="paperclip" class="icon-xs"></i> Lihat Lampiran (${r.attachmentName || "File"})
+            ? `<a href="${escapeHTML(r.attachmentUrl)}" target="_blank" rel="noopener" class="track-attachment-link">
+                 <i data-lucide="paperclip" class="icon-xs"></i> Lihat Lampiran (${escapeHTML(r.attachmentName || "File")})
                </a>`
             : ""
         }
@@ -1358,13 +1881,16 @@ function renderTrackCards(records) {
 function initTrackModal() {
   const openTrack = () => {
     $("#trackModal").classList.remove("hidden");
-    setTimeout(() => $("#trackInput")?.focus(), 80);
+    const inp = $("#trackInput");
+    if (inp) {
+      inp.placeholder = "Masukkan Kode Tiket (contoh: WWN-482910)";
+      setTimeout(() => inp.focus(), 80);
+    }
   };
 
   $("#openTrackBtn")?.addEventListener("click", openTrack);
   $("#footerTrackBtn")?.addEventListener("click", openTrack);
 
-  // Tutup semua modal dengan tombol X atau klik backdrop
   $$("[data-close-modal]").forEach((btn) => {
     btn.addEventListener("click", () => {
       $(`#${btn.dataset.closeModal}`)?.classList.add("hidden");
@@ -1383,61 +1909,64 @@ function initTrackModal() {
     if (!rawQuery) return;
 
     const resultEl = $("#trackResult");
-    resultEl.innerHTML = `<p class="track-placeholder">Mencari data di server WAWANCELLCOMP...</p>`;
+    resultEl.innerHTML = `<p class="track-placeholder">Mencari tiket di server ${escapeHTML(SITE_CONFIG.brandName)}...</p>`;
 
-    const upperCode = rawQuery.toUpperCase();
+    // Normalisasi otomatis jika pengguna hanya mengetik 6 digit angka (mis. 482910 -> WWN-482910)
+    let normalizedCode = rawQuery.toUpperCase();
+    if (/^[0-9]{6}$/.test(normalizedCode)) {
+      normalizedCode = `WWN-${normalizedCode}`;
+    }
+
     const phoneQuery = normalizePhone(rawQuery);
 
     try {
       const dbRef = ref(db);
 
-      // 1. Cek langsung berdasarkan Kode Tiket (paling cepat)
-      if (upperCode.startsWith("WWN-")) {
-        const snap = await get(child(dbRef, `${RTDB_NODE}/${upperCode}`));
+      // Lookup langsung per-tiket (bekerja 100% aman dengan Production Rules tanpa expose list pelanggan)
+      if (/^WWN-[0-9]{6}$/.test(normalizedCode)) {
+        const snap = await get(child(dbRef, `${RTDB_TICKETS}/${normalizedCode}`));
         if (snap.exists()) {
           renderTrackCards([snap.val()]);
+          return;
+        } else {
+          renderTrackCards([]);
           return;
         }
       }
 
-      // 2. Pencarian berdasarkan Nomor WA atau potongan kode di node tickets
-      const allSnap = await get(child(dbRef, RTDB_NODE));
-      const matches = [];
-      if (allSnap.exists()) {
-        const allData = allSnap.val();
-        Object.values(allData).forEach((item) => {
-          const matchCode = String(item.ticketCode || "").toUpperCase() === upperCode;
-          const matchPhone =
-            phoneQuery.length >= 6 &&
-            String(item.phoneNormalized || normalizePhone(item.phone)).includes(phoneQuery);
-          if (matchCode || matchPhone) {
-            matches.push(item);
-          }
-        });
-      }
-
-      matches.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      renderTrackCards(matches);
-    } catch (err) {
-      console.error("Track Firebase error:", err);
-      // Fallback ke cache lokal perangkat pengguna bila offline
-      const cached = JSON.parse(localStorage.getItem("wwn_tickets_cache") || "[]").filter(
+      // Jika pengguna memasukkan nomor WA, cek cache lokal perangkat terlebih dahulu
+      const localMatches = JSON.parse(localStorage.getItem("wwn_tickets_cache") || "[]").filter(
         (item) =>
-          String(item.ticketCode || "").toUpperCase() === upperCode ||
+          String(item.ticketCode || "").toUpperCase() === normalizedCode ||
           (phoneQuery.length >= 6 && String(item.phoneNormalized || "").includes(phoneQuery))
       );
-      if (cached.length > 0) {
-        renderTrackCards(cached);
-        showToast("Menampilkan data tersimpan lokal.", "info");
-      } else {
-        resultEl.innerHTML = `<p class="track-placeholder">Gagal mengakses database. Pastikan koneksi internet aktif dan Rules Firebase sudah mengizinkan baca/tulis.</p>`;
+
+      if (localMatches.length > 0) {
+        // Segarkan status terbaru tiap tiket lokal langsung dari Firebase
+        const refreshed = await Promise.all(
+          localMatches.map(async (m) => {
+            try {
+              const s = await get(child(dbRef, `${RTDB_TICKETS}/${m.ticketCode}`));
+              return s.exists() ? s.val() : m;
+            } catch {
+              return m;
+            }
+          })
+        );
+        renderTrackCards(refreshed);
+        return;
       }
+
+      resultEl.innerHTML = `<p class="track-placeholder">Demi privasi data pelanggan, silakan masukkan <strong>Kode Tiket</strong> lengkap (contoh: <strong>WWN-482910</strong>) untuk melacak status secara real-time.</p>`;
+    } catch (err) {
+      console.error("Track Firebase error:", err);
+      resultEl.innerHTML = `<p class="track-placeholder">Gagal mengakses database. Pastikan koneksi internet aktif dan Kode Tiket sudah benar.</p>`;
     }
   });
 }
 
 // ==========================================================================
-// 11. FAQ ACCORDION & BOOTSTRAP
+// 12. FAQ ACCORDION & BOOTSTRAP
 // ==========================================================================
 function renderFAQ() {
   const list = $("#faqList");
@@ -1447,11 +1976,11 @@ function renderFAQ() {
     (item, idx) => `
     <div class="faq-item ${idx === 0 ? "open" : ""}">
       <button type="button" class="faq-question" aria-expanded="${idx === 0}">
-        <span>${item.q}</span>
+        <span>${escapeHTML(item.q)}</span>
         <i data-lucide="plus" class="faq-icon"></i>
       </button>
       <div class="faq-answer">
-        <div class="faq-answer-inner">${item.a}</div>
+        <div class="faq-answer-inner">${escapeHTML(item.a)}</div>
       </div>
     </div>
   `
@@ -1469,23 +1998,25 @@ function renderFAQ() {
   refreshIcons();
 }
 
-// ==========================================================================
-// 12. INISIALISASI SAAT HALAMAN SIAP
-// ==========================================================================
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = $("#currentYear");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+  injectDiagnosticStyles();
   initNavbar();
   initScrollReveal();
   initHeroInteractive();
   renderCatalog("all");
   renderBundles();
+  renderTestimonials();
   initQuickJumpLinks();
-  renderQuizStep1();
+  renderDiagnosticMenu();
   initBookingForm();
   initCartAndCheckout();
   initTrackModal();
   renderFAQ();
   refreshIcons();
+
+  // Sinkronkan pengaturan, harga, katalog, bundling, testimoni & FAQ dari Firebase
+  syncLiveDataFromFirebase();
 });
