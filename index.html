@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WAWANCELLCOMP — Reparasi PC/Laptop, Sparepart, Percetakan & Studio Foto</title>
+  <meta name="description" content="Layanan profesional Service PC & Laptop, Sparepart SSD/HDD/RAM & Logitech Wireless, Percetakan Dokumen/Spanduk/Banner/Foto/Sertifikat, serta Studio Foto & Photobooth di Sei Kamah II, Asahan." />
+  <link rel="canonical" href="https://wawancellcomp.my.id/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="WAWANCELLCOMP — Solusi Teknologi, Percetakan & Studio Foto" />
+  <meta property="og:description" content="Service PC/Laptop bergaransi, Sparepart Original & Logitech, Percetakan lengkap, dan Studio Foto Photobooth." />
+  <meta property="og:url" content="https://wawancellcomp.my.id/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://wawancellcomp.my.id/logo.jpg" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+
+  <!-- Google Fonts: Editorial Serif + Modern Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#heroSection" class="brand-logo">
+        <img src="logo.jpg" alt="Logo WAWANCELLCOMP" class="brand-img" />
+        <div class="brand-text">
+          <span class="brand-name">WAWANCELLCOMP</span>
+          <span class="brand-sub">REPARASI • CETAK • STUDIO</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#layanan-service">Service PC/Laptop</a>
+        <a href="#katalog">Sparepart</a>
+        <a href="#layanan-percetakan">Percetakan</a>
+        <a href="https://photobooth.wawancellcomp.my.id" target="_blank" rel="noopener" class="nav-highlight">
+          Studio Foto <i data-lucide="arrow-up-right" class="icon-xs"></i>
+        </a>
+        <a href="#booking-form-section">Konsultasi</a>
+        <a href="#faq">FAQ</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-ghost-nav" id="openTrackBtn" aria-label="Lacak Order">
+          <i data-lucide="search"></i>
+          <span>Lacak Order</span>
+        </button>
+        <button type="button" class="btn-cart-nav" id="openCartBtn" aria-label="Buka Keranjang">
+          <i data-lucide="shopping-bag"></i>
+          <span class="cart-badge" id="cartCountBadge">0</span>
+        </button>
+        <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Menu">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Nav -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#layanan-service" class="mobile-link">Service PC & Laptop</a>
+      <a href="#katalog" class="mobile-link">Sparepart & Logitech</a>
+      <a href="#layanan-percetakan" class="mobile-link">Layanan Percetakan</a>
+      <a href="https://photobooth.wawancellcomp.my.id" target="_blank" rel="noopener" class="mobile-link mobile-link-gold">
+        Studio Foto & Photobooth ↗
+      </a>
+      <a href="#booking-form-section" class="mobile-link">Konsultasi & Booking</a>
+      <a href="#paket-hemat" class="mobile-link">Paket Bundling</a>
+      <a href="#faq" class="mobile-link">FAQ</a>
+      <a href="#kontak" class="mobile-link">Kontak</a>
+    </div>
+  </header>
+
+  <!-- ================= HERO SECTION (DYNAMIC THEME SWITCHER) ================= -->
+  <section class="hero-section theme-service" id="heroSection">
+    <div class="hero-ambient-glow"></div>
+    <div class="hero-grid-overlay"></div>
+
+    <div class="container hero-layout">
+      <!-- Left Editorial Copy -->
+      <div class="hero-content reveal">
+        <div class="hero-eyebrow" id="heroBadge">
+          <span class="pulse-dot"></span>
+          <span>WAWANCELLCOMP • SEI KAMAH II</span>
+        </div>
+
+        <h1 class="hero-title" id="heroTitle">
+          Presisi dalam perbaikan.<br /><em>Sempurna</em> dalam setiap cetak.
+        </h1>
+
+        <p class="hero-subtitle" id="heroSubtitle">
+          Pusat solusi teknologi dan kreativitas terpadu: Service PC & Laptop bergaransi, Sparepart Original & Logitech Wireless, Percetakan resolusi tinggi, hingga Studio Foto modern.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#booking-form-section" class="btn btn-gold" id="heroCtaPrimary">
+            <span>Booking & Konsultasi</span>
+            <i data-lucide="arrow-right"></i>
+          </a>
+          <a href="#katalog" class="btn btn-outline-light" id="heroCtaSecondary">
+            <span>Lihat Katalog</span>
+          </a>
+        </div>
+
+        <div class="hero-trust-strip">
+          <div class="trust-item">
+            <strong>Transparan</strong>
+            <span>Cek status real-time</span>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <strong>Bergaransi</strong>
+            <span>Teknisi berpengalaman</span>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <strong>Terpadu</strong>
+            <span>IT, Cetak & Photobooth</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Interactive 3D Floating Showcase Card -->
+      <div class="hero-visual-wrapper reveal">
+        <div class="hero-3d-card" id="heroVisualCard">
+          <div class="card-sheen"></div>
+          <div class="visual-top">
+            <img src="logo.jpg" alt="WAWANCELLCOMP Emblem" class="visual-emblem" />
+            <span class="visual-pill" id="heroVisualTag">LAYANAN UNGGULAN 01</span>
+          </div>
+
+          <div class="visual-center">
+            <div class="visual-icon-orb" id="heroVisualIcon">
+              <i data-lucide="cpu"></i>
+            </div>
+            <h2 class="visual-card-title" id="heroVisualTitle">Service PC & Laptop</h2>
+            <p class="visual-card-desc" id="heroVisualDesc">
+              Diagnosa menyeluruh, perbaikan hardware & software, pembersihan cooling, hingga upgrade performa instan.
+            </p>
+          </div>
+
+          <div class="visual-specs" id="heroVisualSpecs">
+            <div class="v-spec">
+              <span>Estimasi</span>
+              <strong>Transparan</strong>
+            </div>
+            <div class="v-spec">
+              <span>Konsultasi</span>
+              <strong>Gratis</strong>
+            </div>
+            <div class="v-spec">
+              <span>Tracking</span>
+              <strong>Live Firebase</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Switcher (Seperti pergantian varian botol di video Ariza) -->
+        <div class="hero-mode-switcher" role="tablist" aria-label="Pilih sorotan layanan">
+          <button type="button" class="hero-mode-btn active" data-mode="service">
+            <span class="mode-dot dot-gold"></span> Service
+          </button>
+          <button type="button" class="hero-mode-btn" data-mode="sparepart">
+            <span class="mode-dot dot-emerald"></span> Sparepart
+          </button>
+          <button type="button" class="hero-mode-btn" data-mode="percetakan">
+            <span class="mode-dot dot-ivory"></span> Percetakan
+          </button>
+          <button type="button" class="hero-mode-btn" data-mode="studio">
+            <span class="mode-dot dot-blue"></span> Studio Foto
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-cue">
+      <span>GULIR UNTUK MENJELAJAH</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ================= SHOWCASE 1: SERVICE PC/LAPTOP (DARK EDITORIAL) ================= -->
+  <section class="editorial-panel panel-dark" id="layanan-service">
+    <div class="watermark-bg" aria-hidden="true">REPARASI</div>
+    <div class="container panel-grid">
+      <div class="panel-copy reveal">
+        <span class="section-index">01 — SERVICE PC & LAPTOP</span>
+        <h2 class="editorial-heading">Performa kembali pulih <em>tanpa kompromi.</em></h2>
+        <p class="editorial-desc">
+          Laptop melambat, layar bermasalah, mati total, atau butuh instalasi ulang sistem kerja? Konsultasikan kendala perangkat Anda secara langsung, unggah foto kerusakan, dan pantau progres pengerjaan secara transparan.
+        </p>
+
+        <ul class="feature-checklist">
+          <li><i data-lucide="check-circle-2"></i> Diagnosa kerusakan hardware & software secara akurat</li>
+          <li><i data-lucide="check-circle-2"></i> Instal ulang OS, aplikasi kerja, & pembersihan thermal paste</li>
+          <li><i data-lucide="check-circle-2"></i> Upgrade SSD & RAM agar booting 5× lebih cepat</li>
+          <li><i data-lucide="check-circle-2"></i> Antrean terdata rapi & bisa dilacak via kode tiket</li>
+        </ul>
+
+        <div class="panel-actions">
+          <a href="#booking-form-section" class="btn btn-gold" data-preselect-booking="service">
+            Booking Servis Sekarang
+          </a>
+          <a href="#konsultasi-quiz" class="btn btn-outline-light">
+            Cek Diagnosa Cepat
+          </a>
+        </div>
+      </div>
+
+      <div class="panel-showcase reveal">
+        <div class="showcase-frame frame-dark">
+          <div class="frame-header">
+            <span class="frame-label">WORKSHOP IT • WAWANCELLCOMP</span>
+            <span class="status-pill"><span class="pulse-dot"></span> Menerima Booking</span>
+          </div>
+          <div class="service-metrics-grid">
+            <div class="metric-card">
+              <i data-lucide="wrench"></i>
+              <h3>Reparasi Hardware</h3>
+              <p>LCD, keyboard, baterai, engsel, motherboard & kipas.</p>
+            </div>
+            <div class="metric-card">
+              <i data-lucide="shield-check"></i>
+              <h3>Software & OS</h3>
+              <p>Instal Windows/Office, hapus virus, recovery data.</p>
+            </div>
+            <div class="metric-card">
+              <i data-lucide="zap"></i>
+              <h3>Upgrade Performa</h3>
+              <p>Pemasangan SSD NVMe/SATA & penambahan RAM.</p>
+            </div>
+            <div class="metric-card">
+              <i data-lucide="message-square-text"></i>
+              <h3>Konsultasi Gratis</h3>
+              <p>Kirim foto gejala perangkat untuk estimasi awal.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOWCASE 2: SPAREPART & LOGITECH (DEEP EMERALD/SLATE) ================= -->
+  <section class="editorial-panel panel-slate" id="layanan-sparepart">
+    <div class="watermark-bg" aria-hidden="true">LOGITECH</div>
+    <div class="container panel-grid reverse">
+      <div class="panel-copy reveal">
+        <span class="section-index">01B — SPAREPART PC & LAPTOP</span>
+        <h2 class="editorial-heading">Komponen esensial &amp; <em>Logitech Wireless.</em></h2>
+        <p class="editorial-desc">
+          Kami menyediakan komponen inti untuk memperpanjang usia dan kecepatan laptop maupun PC Anda: mulai dari <strong>SSD</strong>, <strong>HDD</strong>, <strong>RAM</strong>, hingga perangkat kerja bebas kabel dari satu merek pilihan terpercaya: <strong>Logitech</strong>.
+        </p>
+
+        <div class="brand-spotlight-box">
+          <div class="spotlight-tag">MEREK EKSKLUSIF AKSESORIS WIRELESS</div>
+          <h3>Logitech Wireless Keyboard &amp; Mouse</h3>
+          <p>Koneksi stabil, daya tahan baterai panjang, dan kenyamanan mengetik harian untuk kerja maupun belajar. Tersedia seri MK220, MK270, hingga Mouse M170.</p>
+        </div>
+
+        <div class="panel-actions">
+          <a href="#katalog" class="btn btn-gold" data-jump-filter="sparepart">
+            Belanja Sparepart &amp; Logitech
+          </a>
+        </div>
+      </div>
+
+      <div class="panel-showcase reveal">
+        <div class="showcase-frame frame-slate">
+          <div class="sparepart-highlight-list">
+            <div class="sp-row">
+              <div class="sp-icon"><i data-lucide="hard-drive"></i></div>
+              <div class="sp-info">
+                <strong>SSD (SATA &amp; NVMe)</strong>
+                <span>128GB / 256GB / 512GB / 1TB — Performa instan</span>
+              </div>
+              <span class="sp-tag">Ready</span>
+            </div>
+            <div class="sp-row">
+              <div class="sp-icon"><i data-lucide="database"></i></div>
+              <div class="sp-info">
+                <strong>HDD Internal &amp; Eksternal</strong>
+                <span>500GB / 1TB / 2TB — Penyimpanan arsip aman</span>
+              </div>
+              <span class="sp-tag">Ready</span>
+            </div>
+            <div class="sp-row">
+              <div class="sp-icon"><i data-lucide="memory-stick"></i></div>
+              <div class="sp-info">
+                <strong>RAM Laptop &amp; PC</strong>
+                <span>DDR3 / DDR4 / DDR5 — 4GB, 8GB, 16GB</span>
+              </div>
+              <span class="sp-tag">Ready</span>
+            </div>
+            <div class="sp-row sp-row-featured">
+              <div class="sp-icon"><i data-lucide="keyboard"></i></div>
+              <div class="sp-info">
+                <strong>Keyboard &amp; Mouse Wireless — Logitech</strong>
+                <span>Original Logitech • Plug &amp; Play 2.4GHz Wireless</span>
+              </div>
+              <span class="sp-tag tag-gold">Logitech</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOWCASE 3: PERCETAKAN (LIGHT EDITORIAL IVORY) ================= -->
+  <section class="editorial-panel panel-ivory" id="layanan-percetakan">
+    <div class="watermark-bg watermark-light" aria-hidden="true">PERCETAKAN</div>
+    <div class="container panel-grid">
+      <div class="panel-copy reveal">
+        <span class="section-index index-dark">02 — LAYANAN PERCETAKAN</span>
+        <h2 class="editorial-heading heading-dark">Warna tajam, hasil <em>rapi dan berkelas.</em></h2>
+        <p class="editorial-desc desc-dark">
+          Dari kebutuhan kantor, sekolah, hingga promosi usaha. Kirim file desain atau dokumen Anda langsung lewat website ini—tanpa antre panjang—dan ambil hasil cetak saat sudah siap.
+        </p>
+
+        <div class="print-pill-grid">
+          <div class="print-pill"><i data-lucide="file-text"></i> Cetak Dokumen</div>
+          <div class="print-pill"><i data-lucide="flag"></i> Spanduk</div>
+          <div class="print-pill"><i data-lucide="panel-top"></i> Banner / X-Banner</div>
+          <div class="print-pill"><i data-lucide="image"></i> Cetak Foto</div>
+          <div class="print-pill"><i data-lucide="award"></i> Sertifikat &amp; Piagam</div>
+        </div>
+
+        <div class="panel-actions">
+          <a href="#booking-form-section" class="btn btn-dark" data-preselect-booking="percetakan">
+            Upload File &amp; Order Cetak
+          </a>
+          <a href="#katalog" class="btn btn-outline-dark" data-jump-filter="percetakan">
+            Lihat Daftar Layanan
+          </a>
+        </div>
+      </div>
+
+      <div class="panel-showcase reveal">
+        <div class="showcase-frame frame-ivory">
+          <div class="print-spec-card">
+            <div class="print-spec-header">
+              <span>SPESIFIKASI CETAK UNGGULAN</span>
+              <strong>HIGH-RES PRINT</strong>
+            </div>
+            <div class="print-spec-list">
+              <div class="ps-item">
+                <span>Dokumen &amp; Skripsi</span>
+                <small>Hitam-putih / Warna • Jilid Rapi</small>
+              </div>
+              <div class="ps-item">
+                <span>Spanduk &amp; Banner</span>
+                <small>Flexi Frontlite / Korea • Tahan Cuaca</small>
+              </div>
+              <div class="ps-item">
+                <span>Cetak Foto</span>
+                <small>2R, 3R, 4R, 10R, Pas Foto • Kertas Glossy/Silky</small>
+              </div>
+              <div class="ps-item">
+                <span>Sertifikat / Piagam</span>
+                <small>Art Carton / Linen / Concord 230–260gsm</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOWCASE 4: STUDIO FOTO -> REDIRECT PHOTOBOOTH ================= -->
+  <section class="editorial-panel panel-studio" id="layanan-studio">
+    <div class="watermark-bg" aria-hidden="true">STUDIO</div>
+    <div class="container studio-banner-inner reveal">
+      <div class="studio-badge">
+        <i data-lucide="aperture"></i>
+        <span>03 — STUDIO FOTO &amp; PHOTOBOOTH</span>
+      </div>
+      <h2 class="editorial-heading studio-heading">
+        Abadikan momen terbaik di <em>Studio Foto WAWANCELLCOMP.</em>
+      </h2>
+      <p class="editorial-desc studio-desc">
+        Portal khusus pemesanan sesi foto, paket photobooth, pilihan frame, serta galeri digital kami tersedia pada platform terdedikasi. Klik tombol di bawah untuk langsung menuju halaman Studio Foto.
+      </p>
+
+      <div class="studio-cta-box">
+        <a href="https://photobooth.wawancellcomp.my.id" target="_blank" rel="noopener" class="btn btn-gold btn-lg">
+          <i data-lucide="camera"></i>
+          <span>Buka photobooth.wawancellcomp.my.id</span>
+          <i data-lucide="external-link"></i>
+        </a>
+        <span class="studio-url-note">Diarahkan langsung ke portal resmi Studio Foto &amp; Photobooth WAWANCELLCOMP</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KATALOG PILIHAN (LIKE ARIZA "CHOOSE YOUR SIGNATURE") ================= -->
+  <section class="section-padded section-light" id="katalog">
+    <div class="container">
+      <div class="section-header-split reveal">
+        <div>
+          <span class="section-index index-dark">KATALOG PRODUK &amp; JASA</span>
+          <h2 class="section-title-dark">Pilih kebutuhan Anda</h2>
+        </div>
+
+        <div class="catalog-filters" role="tablist" aria-label="Filter Katalog">
+          <button type="button" class="catalog-filter-btn active" data-filter="all">Semua</button>
+          <button type="button" class="catalog-filter-btn" data-filter="service">Service</button>
+          <button type="button" class="catalog-filter-btn" data-filter="sparepart">Sparepart &amp; Logitech</button>
+          <button type="button" class="catalog-filter-btn" data-filter="percetakan">Percetakan</button>
+        </div>
+      </div>
+
+      <!-- Rendered dynamically by app.js -->
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= INTERACTIVE QUIZ (LIKE ARIZA "NOT SURE WHICH TO PICK?") ================= -->
+  <section class="section-padded section-dark" id="konsultasi-quiz">
+    <div class="container">
+      <div class="quiz-wrapper reveal">
+        <div class="quiz-header">
+          <span class="section-index">PANDUAN CEPAT</span>
+          <h2 class="editorial-heading">Bingung memilih layanan?</h2>
+          <p class="editorial-desc">Jawab 2 pertanyaan singkat untuk mendapatkan rekomendasi tindakan terbaik bagi kebutuhan Anda.</p>
+        </div>
+
+        <div class="quiz-card">
+          <div id="quizStepsContainer"></div>
+          <div id="quizResultContainer" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FORM KONSULTASI, BOOKING SERVIS & ORDER CETAK (FIREBASE + CLOUDINARY) ================= -->
+  <section class="section-padded section-ivory-soft" id="booking-form-section">
+    <div class="container booking-layout">
+      <div class="booking-info reveal">
+        <span class="section-index index-dark">BOOKING &amp; KONSULTASI ONLINE</span>
+        <h2 class="section-title-dark">Kirim keluhan servis atau file cetak Anda</h2>
+        <p class="desc-dark">
+          Setiap permintaan otomatis tersimpan ke sistem antrean kami beserta kode tiket unik. Anda bisa melampirkan foto kerusakan laptop/PC atau file desain cetak secara langsung.
+        </p>
+
+        <div class="booking-steps-list">
+          <div class="b-step">
+            <span class="b-num">01</span>
+            <div>
+              <strong>Isi Form &amp; Unggah Lampiran</strong>
+              <p>Lampirkan foto kondisi perangkat atau file gambar/PDF yang ingin dicetak.</p>
+            </div>
+          </div>
+          <div class="b-step">
+            <span class="b-num">02</span>
+            <div>
+              <strong>Dapatkan Kode Tiket Real-Time</strong>
+              <p>Simpan kode <code>WWN-XXXXXX</code> untuk memantau status pengerjaan kapan saja.</p>
+            </div>
+          </div>
+          <div class="b-step">
+            <span class="b-num">03</span>
+            <div>
+              <strong>Konfirmasi Cepat via WhatsApp</strong>
+              <p>Tim kami akan menghubungi Anda dengan estimasi biaya dan waktu selesai.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-form-card reveal">
+        <!-- Switcher Tab Service vs Percetakan -->
+        <div class="booking-tabs">
+          <button type="button" class="booking-tab-btn active" data-type="service">
+            <i data-lucide="laptop"></i> Service PC / Laptop
+          </button>
+          <button type="button" class="booking-tab-btn" data-type="percetakan">
+            <i data-lucide="printer"></i> Order Percetakan
+          </button>
+        </div>
+
+        <form id="bookingForm" novalidate>
+          <input type="hidden" id="bkType" value="service" />
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="bkName">Nama Lengkap *</label>
+              <input type="text" id="bkName" placeholder="Contoh: Budi Santoso" required />
+            </div>
+            <div class="form-group">
+              <label for="bkPhone">Nomor WhatsApp *</label>
+              <input type="tel" id="bkPhone" placeholder="08xxxxxxxxxx" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="bkDeviceOrPrint" id="bkDeviceLabel">Tipe Perangkat / Merek *</label>
+              <input type="text" id="bkDeviceOrPrint" placeholder="Contoh: Asus Vivobook / PC Rakitan" required />
+            </div>
+            <div class="form-group">
+              <label for="bkServiceDetail" id="bkCategoryLabel">Kategori Layanan *</label>
+              <select id="bkServiceDetail" required>
+                <!-- Diisi dinamis sesuai tab oleh app.js -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bkSchedule">Rencana Datang / Target Selesai</label>
+            <input type="date" id="bkSchedule" />
+          </div>
+
+          <div class="form-group">
+            <label for="bkNotes" id="bkNotesLabel">Detail Keluhan / Spesifikasi *</label>
+            <textarea id="bkNotes" rows="3" placeholder="Jelaskan kendala laptop/PC Anda (mis. lemot, layar bergaris, minta pasang SSD)..." required></textarea>
+          </div>
+
+          <!-- Cloudinary Upload Dropzone -->
+          <div class="form-group">
+            <label for="bkFileInput" id="bkFileLabel">Upload Foto Kerusakan / File Desain (Opsional)</label>
+            <label class="upload-dropzone" for="bkFileInput">
+              <input type="file" id="bkFileInput" accept="image/*,.pdf" />
+              <i data-lucide="cloud-upload"></i>
+              <span class="upload-title">Klik untuk pilih file (JPG, PNG, PDF)</span>
+              <span class="upload-sub">Tersimpan aman melalui Cloudinary</span>
+            </label>
+            <div class="upload-status" id="bkUploadStatus"></div>
+            <div class="upload-preview hidden" id="bkFilePreview"></div>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-block" id="bkSubmitBtn">
+            <i data-lucide="send"></i>
+            <span>Kirim &amp; Dapatkan Kode Tiket</span>
+          </button>
+        </form>
+
+        <!-- Success Box after Firebase Save -->
+        <div class="booking-success hidden" id="bkSuccessBox">
+          <div class="success-icon"><i data-lucide="check-circle"></i></div>
+          <h3>Permintaan Berhasil Terdaftar!</h3>
+          <p>Simpan kode tiket di bawah ini untuk memantau status pengerjaan di menu <strong>Lacak Order</strong>.</p>
+          <div class="ticket-code-box" id="bkGeneratedCode">WWN-000000</div>
+          <div class="success-actions">
+            <a href="#" target="_blank" rel="noopener" class="btn btn-gold" id="bkWaConfirmBtn">
+              <i data-lucide="message-circle"></i> Konfirmasi ke WhatsApp
+            </a>
+            <button type="button" class="btn btn-outline-dark" id="bkResetBtn">Buat Permintaan Baru</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAKET BUNDLING (LIKE ARIZA "TWO BOTTLES, ONE PRICE") ================= -->
+  <section class="section-padded section-dark" id="paket-hemat">
+    <div class="container">
+      <div class="bundle-header reveal">
+        <span class="section-index">PAKET BUNDLING HEMAT</span>
+        <h2 class="editorial-heading">Satu paket, <em>lebih hemat.</em></h2>
+        <p class="editorial-desc">Pilih paket kombinasi populer untuk upgrade laptop menyeluruh atau kebutuhan cetak acara sekaligus.</p>
+      </div>
+
+      <div class="bundle-grid reveal" id="bundleList">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONI PELANGGAN ================= -->
+  <section class="section-padded section-light" id="testimoni">
+    <div class="container">
+      <div class="section-header-center reveal">
+        <span class="section-index index-dark">DIPERCAYA PELANGGAN</span>
+        <h2 class="section-title-dark">Apa kata mereka tentang WAWANCELLCOMP</h2>
+      </div>
+
+      <div class="testimonial-grid reveal">
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>"Laptop kerja saya awalnya lemot parah. Setelah konsultasi dan upgrade SSD + instal ulang di sini, langsung ngebut dan dikasih tahu progresnya jelas."</p>
+          <div class="testi-author">
+            <strong>Rizal Pratama</strong>
+            <span>Upgrade SSD &amp; Service Laptop</span>
+          </div>
+        </article>
+
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>"Pesan spanduk kegiatan dan sertifikat peserta sekaligus. Hasil cetaknya tajam, potongan rapi, dan selesai tepat waktu sebelum hari-H."</p>
+          <div class="testi-author">
+            <strong>Siti Rahmawati</strong>
+            <span>Percetakan Spanduk &amp; Sertifikat</span>
+          </div>
+        </article>
+
+        <article class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>"Beli paket keyboard &amp; mouse wireless Logitech di sini barangnya original, sekalian cetak foto keluarga. Layanan ramah dan lengkap dalam satu tempat."</p>
+          <div class="testi-author">
+            <strong>Hendra Gunawan</strong>
+            <span>Sparepart Logitech &amp; Cetak Foto</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ACCORDION ================= -->
+  <section class="section-padded section-dark" id="faq">
+    <div class="container faq-container">
+      <div class="section-header-center reveal">
+        <span class="section-index">PERTANYAAN UMUM</span>
+        <h2 class="editorial-heading">Hal yang sering ditanyakan</h2>
+      </div>
+
+      <div class="faq-list reveal" id="faqList">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TALK TO US DIRECTLY (LIKE ARIZA WHATSAPP CTA) ================= -->
+  <section class="section-padded section-contact" id="kontak">
+    <div class="container contact-banner reveal">
+      <div class="contact-left">
+        <span class="section-index">BICARA LANGSUNG DENGAN KAMI</span>
+        <h2 class="editorial-heading">Ada kendala mendesak atau pesanan khusus?</h2>
+        <p class="editorial-desc">
+          Kunjungi toko kami di <strong>Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara</strong> atau hubungi tim kami langsung via WhatsApp.
+        </p>
+      </div>
+
+      <div class="contact-right">
+        <a href="https://wa.me/6282211882667?text=Halo%20WAWANCELLCOMP%2C%20saya%20ingin%20konsultasi%20layanan." target="_blank" rel="noopener" class="wa-capsule-btn">
+          <div class="wa-icon-circle">
+            <i data-lucide="message-circle"></i>
+          </div>
+          <div class="wa-text">
+            <span>CHAT WHATSAPP RESMI</span>
+            <strong>0822-1188-2667</strong>
+          </div>
+          <i data-lucide="arrow-up-right" class="wa-arrow"></i>
+        </a>
+
+        <div class="contact-sub-links">
+          <a href="mailto:Wawancellcomp@gmail.com"><i data-lucide="mail"></i> Wawancellcomp@gmail.com</a>
+          <a href="https://photobooth.wawancellcomp.my.id" target="_blank" rel="noopener"><i data-lucide="camera"></i> photobooth.wawancellcomp.my.id</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-logo">
+          <img src="logo.jpg" alt="WAWANCELLCOMP" class="brand-img" />
+          <div class="brand-text">
+            <span class="brand-name">WAWANCELLCOMP</span>
+            <span class="brand-sub">wawancellcomp.my.id</span>
+          </div>
+        </div>
+        <p class="footer-desc">
+          Reparasi PC &amp; Laptop, Penjualan Sparepart &amp; Logitech Wireless, Percetakan Profesional, serta Studio Foto &amp; Photobooth.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Layanan</h4>
+        <a href="#layanan-service">Service PC &amp; Laptop</a>
+        <a href="#katalog">Sparepart (SSD, HDD, RAM)</a>
+        <a href="#katalog">Logitech Wireless</a>
+        <a href="#layanan-percetakan">Percetakan Lengkap</a>
+        <a href="https://photobooth.wawancellcomp.my.id" target="_blank" rel="noopener">Studio Foto &amp; Photobooth ↗</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Akses Cepat</h4>
+        <a href="#booking-form-section">Booking &amp; Konsultasi</a>
+        <a href="#paket-hemat">Paket Bundling</a>
+        <button type="button" class="footer-link-btn" id="footerTrackBtn">Lacak Status Order</button>
+        <a href="#faq">Pertanyaan Umum (FAQ)</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Lokasi Toko</h4>
+        <p>Jln. Besar Sei Kamah II<br />Kec. Sei Dadap, Kab. Asahan<br />Sumatera Utara</p>
+        <p class="footer-hours">Buka: Senin – Sabtu • 08.00 – 21.00 WIB</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© <span id="currentYear">2026</span> WAWANCELLCOMP. Seluruh hak cipta dilindungi.</span>
+      <span>Domain resmi: wawancellcomp.my.id</span>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: LACAK ORDER (FIREBASE REALTIME) ================= -->
+  <div class="modal-backdrop hidden" id="trackModal" role="dialog" aria-modal="true" aria-labelledby="trackModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">PELACAKAN REAL-TIME</span>
+          <h3 id="trackModalTitle">Lacak Order &amp; Servis</h3>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="trackModal" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="trackForm" class="track-form">
+        <input type="text" id="trackInput" placeholder="Masukkan Kode Tiket (contoh: WWN-482910) atau No. WA" required />
+        <button type="submit" class="btn btn-gold">Lacak</button>
+      </form>
+
+      <div id="trackResult" class="track-result">
+        <p class="track-placeholder">Masukkan kode tiket booking servis, order cetak, atau pesanan produk Anda untuk melihat status terkini dari sistem kami.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE-OVER DRAWER: KERANJANG BELANJA ================= -->
+  <div class="drawer-overlay hidden" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang Belanja">
+    <div class="drawer-header">
+      <div>
+        <span class="modal-eyebrow">KERANJANG ANDA</span>
+        <h3>Ringkasan Pesanan</h3>
+      </div>
+      <button type="button" class="icon-close-btn" id="closeCartBtn" aria-label="Tutup Keranjang">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="cartItemsContainer">
+      <!-- Rendered by app.js -->
+    </div>
+
+    <div class="drawer-footer">
+      <div class="cart-total-row">
+        <span>Estimasi Total</span>
+        <strong id="cartSubtotal">Rp 0</strong>
+      </div>
+      <button type="button" class="btn btn-gold btn-block" id="openCheckoutBtn" disabled>
+        <span>Checkout Cepat</span>
+        <i data-lucide="arrow-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MODAL: QUICK CHECKOUT (4 FIELD RINGKAS SEPERTI VIDEO) ================= -->
+  <div class="modal-backdrop hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-box modal-checkout">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">CHECKOUT CEPAT</span>
+          <h3 id="checkoutTitle">Detail Pemesanan</h3>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="checkoutModal" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="checkoutForm">
+        <div class="co-summary-box" id="coOrderSummary"></div>
+
+        <div class="form-group">
+          <label for="coName">Nama Lengkap *</label>
+          <input type="text" id="coName" placeholder="Nama penerima" required />
+        </div>
+        <div class="form-group">
+          <label for="coPhone">Nomor WhatsApp *</label>
+          <input type="tel" id="coPhone" placeholder="08xxxxxxxxxx" required />
+        </div>
+        <div class="form-group">
+          <label for="coDelivery">Metode Pengambilan / Alamat *</label>
+          <input type="text" id="coDelivery" placeholder="Ambil di toko Sei Kamah II / tulis alamat kirim" required />
+        </div>
+        <div class="form-group">
+          <label for="coNotes">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="coNotes" placeholder="Contoh: Sekalian pasang di laptop / ukuran spanduk 3x1m" />
+        </div>
+
+        <button type="submit" class="btn btn-gold btn-block" id="coSubmitBtn">
+          Konfirmasi Pesanan
+        </button>
+      </form>
+
+      <div class="booking-success hidden" id="coSuccessView">
+        <div class="success-icon"><i data-lucide="check-circle"></i></div>
+        <h3>Pesanan Berhasil Disimpan!</h3>
+        <p>Gunakan kode ini untuk memantau status pesanan Anda:</p>
+        <div class="ticket-code-box" id="coOrderCode">WWN-000000</div>
+        <a href="#" target="_blank" rel="noopener" class="btn btn-gold btn-block" id="coWaLink">
+          <i data-lucide="message-circle"></i> Lanjut Konfirmasi via WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Application Script (ES Module with Firebase SDK) -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
