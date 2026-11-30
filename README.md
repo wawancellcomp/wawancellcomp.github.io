@@ -1,1 +1,124 @@
-# wawancellcomp
+WAWANCELLCOMP — Official Landing Page & Admin Setting
+
+Website resmi WAWANCELLCOMP (https://wawancellcomp.my.id) yang dibangun dengan desain editorial modern bernuansa Hitam Obsidian, Biru Navy Baja, dan Emas Metalik selaras dengan logo usaha.
+
+1. Tiga Layanan Utama yang Ditonjolkan
+
+Service PC/Laptop & Sparepart
+
+Area konsultasi, booking servis online, dan unggah foto kerusakan perangkat.
+
+Panduan Cepat Diagnosa Bertingkat: menampilkan perkiraan kerusakan mulai dari Ringan, Sedang, hingga Berat, lengkap dengan perkiraan penanganan serta estimasi waktu/biaya di WAWANCELLCOMP.
+
+Katalog Sparepart: SSD (SATA/NVMe), HDD, RAM, serta aksesoris nirkabel Keyboard & Mouse Wireless dengan 1 merek unggulan terpercaya (Logitech).
+
+Percetakan Lengkap
+
+Melayani cetak Dokumen/Skripsi, Spanduk, Banner / X-Banner, Cetak Foto, serta Sertifikat / Piagam.
+
+Dilengkapi fitur unggah file desain/dokumen (JPG, PNG, PDF) langsung melalui Cloudinary.
+
+Studio Foto & Photobooth
+
+Tombol dan tautan khusus yang mengarahkan pengunjung langsung ke portal resmi Studio Foto: https://photobooth.wawancellcomp.my.id.
+
+2. Struktur File Proyek
+
+wawancellcomp/
+├── index.html            # Halaman utama landing page (wawancellcomp.my.id)
+├── style.css             # Desain visual, animasi scroll, efek 3D & responsif
+├── app.js                # Logika utama, Panduan Diagnosa, Firebase Sync, Cloudinary, Keranjang & Lacak Order
+├── setting.html          # Panel Admin & Pengaturan Website (dilindungi login Firebase Auth)
+├── database.rules.json   # Aturan keamanan produksi Firebase Realtime Database (bukan mode test)
+├── logo.jpg              # File logo usaha (rename dari "logo wawancell baru.jpg")
+└── README.md             # Dokumentasi panduan instalasi & penggunaan
+
+
+3. Fitur Utama Website
+
+A. Halaman Pengunjung (index.html)
+
+Interactive Hero Switcher: Pengunjung dapat beralih sorotan antara Service, Sparepart, Percetakan, dan Studio Foto dengan perubahan tema warna dan kartu 3D interaktif.
+
+Panduan Cepat (Diagnosa Kerusakan Ringan → Sedang → Berat): Membantu pelanggan memahami kemungkinan penyebab kerusakan PC/Laptop (lemot/hang, overheat, layar bergaris/gelap, mati total, keyboard error) serta perkiraan penanganannya di WAWANCELLCOMP sebelum melakukan booking.
+
+Form Booking & Upload File Cloudinary: Mendukung upload foto kerusakan atau file cetak hingga 10MB dan otomatis menghasilkan kode tiket WWN-XXXXXX yang tersimpan di Firebase Realtime Database.
+
+Keranjang Belanja & Quick Checkout: Memudahkan pemesanan sparepart, produk Logitech, layanan cetak, dan paket bundling hemat.
+
+Lacak Order Real-Time: Pelanggan dapat memantau status servis/cetak beserta catatan terbaru teknisi menggunakan kode tiket WWN-XXXXXX.
+
+Sinkronisasi Live: Semua harga, katalog, logo, teks hero, kontak, testimoni, dan FAQ otomatis mengikuti pengaturan dari setting.html.
+
+B. Panel Admin & Pengaturan (setting.html)
+
+Dilindungi login Firebase Authentication (Email & Password).
+
+Umum & Hero: Ubah nama brand, upload logo baru via Cloudinary, nomor WhatsApp, alamat, jam buka, link Studio Foto, status antrean, dan teks Hero.
+
+Katalog & Harga: Tambah produk/jasa baru, edit detail, hapus item, serta fitur Edit Harga Cepat dalam satu klik simpan.
+
+Paket Bundling: Tambah, ubah, dan atur paket promo hemat.
+
+Testimoni & FAQ: Kelola ulasan pelanggan dan daftar pertanyaan umum.
+
+Manajemen Order & Servis Masuk: Lihat semua booking & file lampiran Cloudinary, ubah status (Diterima, Dicek Teknisi, Dalam Proses, Selesai / Siap Diambil, Dibatalkan), tulis estimasi biaya & catatan teknisi, serta balas cepat ke WhatsApp pelanggan.
+
+4. Konfigurasi Backend (Wajib Dilakukan Sekali)
+
+Langkah 1 — Aktifkan Firebase Authentication (Untuk Login setting.html)
+
+Buka Firebase Console pada proyek dasborusaha.
+
+Masuk ke menu Build → Authentication → Sign-in method.
+
+Aktifkan metode Email/Password lalu klik Save.
+
+Buka tab Users, klik Add user, lalu buat akun admin Anda (misal: wawancellcomp@gmail.com beserta kata sandi yang kuat).
+
+Langkah 2 — Terapkan Rules Produksi Realtime Database (Bukan Mode Test)
+
+Buka Firebase Console → Realtime Database → Rules.
+
+Salin seluruh isi file database.rules.json ke editor Rules lalu klik Publish.
+
+Cara kerja keamanan Rules ini:
+
+Root database terkunci total (.read: false, .write: false).
+
+Pengunjung umum hanya dapat membaca konten website (config, catalog, bundles, testimonials, faq).
+
+Hanya Admin yang login (auth != null) melalui setting.html yang dapat mengubah harga, produk, pengaturan, membaca seluruh daftar order, dan mengubah status tiket.
+
+Pengunjung umum hanya diperbolehkan membuat tiket baru berformat WWN-XXXXXX dengan status awal "Diterima", serta melacak tiket miliknya sendiri berdasarkan kode tiket (tidak bisa mengintip daftar pelanggan lain ataupun menghapus/mengubah tiket).
+
+Opsional Keamanan Ekstra: Jika proyek Firebase dasborusaha dipakai bersama aplikasi lain yang memiliki user non-admin, ubah seluruh kondisi auth != null pada database.rules.json menjadi:
+
+auth != null && auth.token.email == 'wawancellcomp@gmail.com'
+
+
+Langkah 3 — Verifikasi Cloudinary
+
+Pastikan pada dashboard Cloudinary (cloudName: y2k0oqrl), upload preset bernama photobooth menggunakan mode Unsigned agar unggah file dari browser berjalan lancar.
+
+Langkah 4 — Inisialisasi Data Pertama Kali
+
+Buka https://wawancellcomp.my.id/setting.html dan login dengan akun Admin Firebase.
+
+Klik tombol "Isi Data Awal ke Firebase" di pojok kanan atas untuk mengisi data katalog, bundling, config, testimoni, dan FAQ awal ke Realtime Database.
+
+Mulai sesuaikan harga, produk, atau konten website kapan saja dari HP maupun laptop.
+
+5. Deploy ke Domain wawancellcomp.my.id
+
+Upload seluruh file (index.html, style.css, app.js, setting.html, logo.jpg) ke layanan hosting pilihan Anda (Firebase Hosting, Cloudflare Pages, Netlify, atau cPanel/Hosting konvensional), lalu arahkan DNS domain wawancellcomp.my.id ke hosting tersebut.
+
+Kontak Resmi:
+
+Alamat: Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara
+
+WhatsApp: 0822-1188-2667
+
+Email: Wawancellcomp@gmail.com
+
+Studio Foto: https://photobooth.wawancellcomp.my.id
