@@ -2,17 +2,53 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>WAWANCELLCOMP — Reparasi PC/Laptop, Sparepart, Percetakan & Studio Foto</title>
   <meta name="description" content="Layanan profesional Service PC & Laptop, Sparepart SSD/HDD/RAM & Logitech Wireless, Percetakan Dokumen/Spanduk/Banner/Foto/Sertifikat, serta Studio Foto & Photobooth di Sei Kamah II, Asahan." />
   <link rel="canonical" href="https://wawancellcomp.my.id/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
 
   <!-- Open Graph -->
   <meta property="og:title" content="WAWANCELLCOMP — Solusi Teknologi, Percetakan & Studio Foto" />
   <meta property="og:description" content="Service PC/Laptop bergaransi, Sparepart Original & Logitech, Percetakan lengkap, dan Studio Foto Photobooth." />
   <meta property="og:url" content="https://wawancellcomp.my.id/" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="WAWANCELLCOMP" />
+  <meta property="og:locale" content="id_ID" />
   <meta property="og:image" content="https://wawancellcomp.my.id/logo.jpg" />
+  <meta property="og:image:alt" content="Logo WAWANCELLCOMP" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WAWANCELLCOMP — Solusi Teknologi, Percetakan & Studio Foto" />
+  <meta name="twitter:description" content="Service PC/Laptop, sparepart, percetakan lengkap, serta Studio Foto & Photobooth di Sei Kamah II, Asahan." />
+  <meta name="twitter:image" content="https://wawancellcomp.my.id/logo.jpg" />
+  <meta name="twitter:image:alt" content="Logo WAWANCELLCOMP" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "Store"],
+    "name": "WAWANCELLCOMP",
+    "url": "https://wawancellcomp.my.id/",
+    "image": "https://wawancellcomp.my.id/logo.jpg",
+    "telephone": "+6282211882667",
+    "email": "Wawancellcomp@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jln. Besar Sei Kamah II",
+      "addressLocality": "Sei Kamah II",
+      "addressRegion": "Sumatera Utara",
+      "addressCountry": "ID"
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "08:00",
+      "closes": "21:00"
+    }
+  }
+  </script>
 
   <!-- Favicon -->
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
@@ -29,6 +65,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
 
   <!-- ================= NAVBAR ================= -->
   <header class="navbar" id="navbar">
@@ -62,14 +99,14 @@
           <i data-lucide="shopping-bag"></i>
           <span class="cart-badge" id="cartCountBadge">0</span>
         </button>
-        <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Menu">
+        <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu">
           <i data-lucide="menu"></i>
         </button>
       </div>
     </div>
 
     <!-- Mobile Drawer Nav -->
-    <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
       <a href="#layanan-service" class="mobile-link">Service PC & Laptop</a>
       <a href="#katalog" class="mobile-link">Sparepart & Logitech</a>
       <a href="#layanan-percetakan" class="mobile-link">Layanan Percetakan</a>
@@ -84,6 +121,7 @@
   </header>
 
   <!-- ================= HERO SECTION (DYNAMIC THEME SWITCHER) ================= -->
+  <main id="mainContent" tabindex="-1">
   <section class="hero-section theme-service" id="heroSection">
     <div class="hero-ambient-glow"></div>
     <div class="hero-grid-overlay"></div>
@@ -169,16 +207,16 @@
 
         <!-- Mode Switcher (Seperti pergantian varian botol di video Ariza) -->
         <div class="hero-mode-switcher" role="tablist" aria-label="Pilih sorotan layanan">
-          <button type="button" class="hero-mode-btn active" data-mode="service">
+          <button type="button" class="hero-mode-btn active" data-mode="service" aria-pressed="true">
             <span class="mode-dot dot-gold"></span> Service
           </button>
-          <button type="button" class="hero-mode-btn" data-mode="sparepart">
+          <button type="button" class="hero-mode-btn" data-mode="sparepart" aria-pressed="false">
             <span class="mode-dot dot-emerald"></span> Sparepart
           </button>
-          <button type="button" class="hero-mode-btn" data-mode="percetakan">
+          <button type="button" class="hero-mode-btn" data-mode="percetakan" aria-pressed="false">
             <span class="mode-dot dot-ivory"></span> Percetakan
           </button>
-          <button type="button" class="hero-mode-btn" data-mode="studio">
+          <button type="button" class="hero-mode-btn" data-mode="studio" aria-pressed="false">
             <span class="mode-dot dot-blue"></span> Studio Foto
           </button>
         </div>
@@ -481,10 +519,10 @@
       <div class="booking-form-card reveal">
         <!-- Switcher Tab Service vs Percetakan -->
         <div class="booking-tabs">
-          <button type="button" class="booking-tab-btn active" data-type="service">
+          <button type="button" class="booking-tab-btn active" data-type="service" aria-pressed="true">
             <i data-lucide="laptop"></i> Service PC / Laptop
           </button>
-          <button type="button" class="booking-tab-btn" data-type="percetakan">
+          <button type="button" class="booking-tab-btn" data-type="percetakan" aria-pressed="false">
             <i data-lucide="printer"></i> Order Percetakan
           </button>
         </div>
@@ -495,11 +533,12 @@
           <div class="form-row-2">
             <div class="form-group">
               <label for="bkName">Nama Lengkap *</label>
-              <input type="text" id="bkName" placeholder="Contoh: Budi Santoso" required />
+              <input type="text" id="bkName" placeholder="Contoh: Budi Santoso" autocomplete="name" minlength="2" maxlength="100" required />
             </div>
             <div class="form-group">
               <label for="bkPhone">Nomor WhatsApp *</label>
-              <input type="tel" id="bkPhone" placeholder="08xxxxxxxxxx" required />
+              <input type="tel" id="bkPhone" placeholder="08xxxxxxxxxx" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="bkPhoneHelp" required />
+              <small id="bkPhoneHelp">Gunakan nomor Indonesia, misalnya 0812xxxx atau +62812xxxx.</small>
             </div>
           </div>
 
@@ -530,12 +569,12 @@
           <div class="form-group">
             <label for="bkFileInput" id="bkFileLabel">Upload Foto Kerusakan / File Desain (Opsional)</label>
             <label class="upload-dropzone" for="bkFileInput">
-              <input type="file" id="bkFileInput" accept="image/*,.pdf" />
+              <input type="file" id="bkFileInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" aria-describedby="bkUploadStatus" />
               <i data-lucide="cloud-upload"></i>
               <span class="upload-title">Klik untuk pilih file (JPG, PNG, PDF)</span>
               <span class="upload-sub">Tersimpan aman melalui Cloudinary</span>
             </label>
-            <div class="upload-status" id="bkUploadStatus"></div>
+            <div class="upload-status" id="bkUploadStatus" role="status" aria-live="polite"></div>
             <div class="upload-preview hidden" id="bkFilePreview"></div>
           </div>
 
@@ -662,6 +701,7 @@
   </section>
 
   <!-- ================= FOOTER ================= -->
+  </main>
   <footer class="footer">
     <div class="container footer-grid">
       <div class="footer-brand">
@@ -708,8 +748,8 @@
   </footer>
 
   <!-- ================= MODAL: LACAK ORDER (FIREBASE REALTIME) ================= -->
-  <div class="modal-backdrop hidden" id="trackModal" role="dialog" aria-modal="true" aria-labelledby="trackModalTitle">
-    <div class="modal-box">
+  <div class="modal-backdrop hidden" id="trackModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="trackModalTitle">
+    <div class="modal-box" tabindex="-1">
       <div class="modal-header">
         <div>
           <span class="modal-eyebrow">PELACAKAN REAL-TIME</span>
@@ -721,23 +761,24 @@
       </div>
 
       <form id="trackForm" class="track-form">
-        <input type="text" id="trackInput" placeholder="Masukkan Kode Tiket (contoh: WWN-482910) atau No. WA" required />
+        <label class="visually-hidden" for="trackInput">Kode tiket</label>
+        <input type="text" id="trackInput" placeholder="Masukkan Kode Tiket (contoh: WWN-482910)" autocomplete="off" required />
         <button type="submit" class="btn btn-gold">Lacak</button>
       </form>
 
-      <div id="trackResult" class="track-result">
+      <div id="trackResult" class="track-result" aria-live="polite">
         <p class="track-placeholder">Masukkan kode tiket booking servis, order cetak, atau pesanan produk Anda untuk melihat status terkini dari sistem kami.</p>
       </div>
     </div>
   </div>
 
   <!-- ================= SLIDE-OVER DRAWER: KERANJANG BELANJA ================= -->
-  <div class="drawer-overlay hidden" id="cartOverlay"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang Belanja">
+  <div class="drawer-overlay hidden" id="cartOverlay" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cartTitle" tabindex="-1" inert>
     <div class="drawer-header">
       <div>
         <span class="modal-eyebrow">KERANJANG ANDA</span>
-        <h3>Ringkasan Pesanan</h3>
+        <h3 id="cartTitle">Ringkasan Pesanan</h3>
       </div>
       <button type="button" class="icon-close-btn" id="closeCartBtn" aria-label="Tutup Keranjang">
         <i data-lucide="x"></i>
@@ -761,8 +802,8 @@
   </aside>
 
   <!-- ================= MODAL: QUICK CHECKOUT (4 FIELD RINGKAS SEPERTI VIDEO) ================= -->
-  <div class="modal-backdrop hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-    <div class="modal-box modal-checkout">
+  <div class="modal-backdrop hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="checkoutTitle">
+    <div class="modal-box modal-checkout" tabindex="-1">
       <div class="modal-header">
         <div>
           <span class="modal-eyebrow">CHECKOUT CEPAT</span>
@@ -778,11 +819,11 @@
 
         <div class="form-group">
           <label for="coName">Nama Lengkap *</label>
-          <input type="text" id="coName" placeholder="Nama penerima" required />
+          <input type="text" id="coName" placeholder="Nama penerima" autocomplete="name" minlength="2" maxlength="100" required />
         </div>
         <div class="form-group">
           <label for="coPhone">Nomor WhatsApp *</label>
-          <input type="tel" id="coPhone" placeholder="08xxxxxxxxxx" required />
+          <input type="tel" id="coPhone" placeholder="08xxxxxxxxxx" autocomplete="tel" inputmode="tel" maxlength="24" required />
         </div>
         <div class="form-group">
           <label for="coDelivery">Metode Pengambilan / Alamat *</label>
@@ -811,7 +852,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div class="toast-container" id="toastContainer"></div>
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite" aria-atomic="false"></div>
 
   <!-- Main Application Script (ES Module with Firebase SDK) -->
   <script type="module" src="app.js"></script>
