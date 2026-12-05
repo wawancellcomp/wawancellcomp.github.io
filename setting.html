@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Setting & Admin — WAWANCELLCOMP</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
@@ -39,6 +39,12 @@
       min-height: 100vh;
     }
     .hidden { display: none !important; }
+    .skip-link {
+      position: fixed; top: 10px; left: 10px; z-index: 20;
+      padding: 10px 14px; border-radius: 8px; background: var(--gold-light);
+      color: #101318; font-weight: 700; transform: translateY(-160%);
+    }
+    .skip-link:focus { transform: translateY(0); }
     button, input, select, textarea { font-family: inherit; font-size: 0.9rem; }
     button { cursor: pointer; border: none; background: none; color: inherit; }
     a { color: inherit; text-decoration: none; }
@@ -99,6 +105,7 @@
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--gold);
     }
+    :focus-visible { outline: 3px solid var(--gold-light); outline-offset: 3px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 
@@ -248,7 +255,8 @@
 <body>
 
   <!-- ================= LOGIN GATE (FIREBASE AUTH) ================= -->
-  <section class="login-wrapper" id="loginGate">
+  <a class="skip-link" href="#loginGate">Lewati ke konten utama</a>
+  <section class="login-wrapper" id="loginGate" tabindex="-1">
     <div class="login-card">
       <div class="login-brand">
         <img src="logo.jpg" alt="WAWANCELLCOMP" />
@@ -328,7 +336,7 @@
       </div>
     </aside>
 
-    <main class="main-area">
+    <main class="main-area" id="adminMain" tabindex="-1">
       <div class="topbar">
         <div>
           <h2 id="pageHeading">Pengaturan Umum &amp; Hero</h2>
@@ -822,14 +830,21 @@
     $("#logoutBtn").addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, async (user) => {
-      if (user) {
+      if (user?.email?.toLowerCase() === "wawancellcomp@gmail.com") {
         $("#loginGate").classList.add("hidden");
         $("#adminApp").classList.remove("hidden");
+        $(".skip-link").href = "#adminMain";
         $("#adminEmailLabel").textContent = user.email;
         await loadAllFromFirebase();
       } else {
         $("#adminApp").classList.add("hidden");
         $("#loginGate").classList.remove("hidden");
+        $(".skip-link").href = "#loginGate";
+        if (user) {
+          $("#loginError").textContent = "Akun ini tidak memiliki akses Admin WAWANCELLCOMP.";
+          $("#loginError").classList.remove("hidden");
+          await signOut(auth);
+        }
       }
       icons();
     });
@@ -856,22 +871,37 @@
     // ================= LOAD DATA FROM FIREBASE =================
     async function loadAllFromFirebase() {
       try {
-        const snap = await get(child(ref(db), DB_ROOT));
-        if (snap.exists()) {
-          const val = snap.val();
-          if (val.config) state.config = { ...DEFAULT_DATA.config, ...val.config };
-          if (val.catalog) state.catalog = Array.isArray(val.catalog) ? val.catalog : Object.values(val.catalog);
-          if (val.bundles) state.bundles = Array.isArray(val.bundles) ? val.bundles : Object.values(val.bundles);
-          if (val.testimonials) state.testimonials = Array.isArray(val.testimonials) ? val.testimonials : Object.values(val.testimonials);
-          if (val.faq) state.faq = Array.isArray(val.faq) ? val.faq : Object.values(val.faq);
-          if (val.tickets) {
-            state.tickets = Object.values(val.tickets).sort(
-              (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-            );
-          } else {
-            state.tickets = [];
-          }
+        const dbRef = ref(db);
+        const [configSnap, catalogSnap, bundlesSnap, testimonialsSnap, faqSnap, ticketsSnap] = await Promise.all([
+          get(child(dbRef, `${DB_ROOT}/config`)),
+          get(child(dbRef, `${DB_ROOT}/catalog`)),
+          get(child(dbRef, `${DB_ROOT}/bundles`)),
+          get(child(dbRef, `${DB_ROOT}/testimonials`)),
+          get(child(dbRef, `${DB_ROOT}/faq`)),
+          get(child(dbRef, `${DB_ROOT}/tickets`))
+        ]);
+        if (configSnap.exists()) state.config = { ...DEFAULT_DATA.config, ...configSnap.val() };
+        if (catalogSnap.exists()) {
+          const value = catalogSnap.val();
+          state.catalog = Array.isArray(value) ? value : Object.values(value);
         }
+        if (bundlesSnap.exists()) {
+          const value = bundlesSnap.val();
+          state.bundles = Array.isArray(value) ? value : Object.values(value);
+        }
+        if (testimonialsSnap.exists()) {
+          const value = testimonialsSnap.val();
+          state.testimonials = Array.isArray(value) ? value : Object.values(value);
+        }
+        if (faqSnap.exists()) {
+          const value = faqSnap.val();
+          state.faq = Array.isArray(value) ? value : Object.values(value);
+        }
+        state.tickets = ticketsSnap.exists()
+          ? Object.values(ticketsSnap.val()).sort(
+              (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+            )
+          : [];
         renderConfigForm();
         renderCatalogAdmin();
         renderBundlesAdmin();
