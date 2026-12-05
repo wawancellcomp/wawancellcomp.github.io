@@ -27,6 +27,8 @@ wawancellcomp/
 ├── app.js                # Logika utama, Panduan Diagnosa, Firebase Sync, Cloudinary, Keranjang & Lacak Order
 ├── setting.html          # Panel Admin & Pengaturan Website (dilindungi login Firebase Auth)
 ├── database.rules.json   # Aturan keamanan produksi Firebase Realtime Database (bukan mode test)
+├── robots.txt            # Aturan perayapan dan referensi sitemap
+├── sitemap.xml           # URL publik kanonis untuk mesin pencari
 ├── logo.jpg              # File logo usaha (rename dari "logo wawancell baru.jpg")
 └── README.md             # Dokumentasi panduan instalasi & penggunaan
 ```
@@ -38,8 +40,8 @@ wawancellcomp/
 ### A. Halaman Pengunjung (`index.html`)
 - **Interactive Hero Switcher**: Pengunjung dapat beralih sorotan antara *Service*, *Sparepart*, *Percetakan*, dan *Studio Foto* dengan perubahan tema warna dan kartu 3D interaktif.
 - **Panduan Cepat (Diagnosa Kerusakan Ringan → Sedang → Berat)**: Membantu pelanggan memahami kemungkinan penyebab kerusakan PC/Laptop (lemot/hang, overheat, layar bergaris/gelap, mati total, keyboard error) serta perkiraan penanganannya di WAWANCELLCOMP sebelum melakukan booking.
-- **Form Booking & Upload File Cloudinary**: Mendukung upload foto kerusakan atau file cetak hingga 10MB dan otomatis menghasilkan kode tiket `WWN-XXXXXX` yang tersimpan di Firebase Realtime Database.
-- **Keranjang Belanja & Quick Checkout**: Memudahkan pemesanan sparepart, produk Logitech, layanan cetak, dan paket bundling hemat.
+- **Form Booking & Upload File Cloudinary**: Memvalidasi nama dan nomor WhatsApp Indonesia, menolak tanggal booking yang sudah lewat, serta menerima lampiran JPG/PNG/PDF berukuran 1 byte–10MB. Tiket `WWN-XXXXXX` otomatis tersimpan di Firebase Realtime Database.
+- **Keranjang Belanja & Quick Checkout**: Memudahkan pemesanan sparepart, produk Logitech, layanan cetak, dan paket bundling hemat dengan validasi nama dan nomor WhatsApp Indonesia.
 - **Lacak Order Real-Time**: Pelanggan dapat memantau status servis/cetak beserta catatan terbaru teknisi menggunakan kode tiket `WWN-XXXXXX`.
 - **Sinkronisasi Live**: Semua harga, katalog, logo, teks hero, kontak, testimoni, dan FAQ otomatis mengikuti pengaturan dari `setting.html`.
 
@@ -64,15 +66,12 @@ wawancellcomp/
 ### Langkah 2 — Terapkan Rules Produksi Realtime Database (Bukan Mode Test)
 1. Buka **Firebase Console → Realtime Database → Rules**.
 2. Salin seluruh isi file **`database.rules.json`** ke editor Rules lalu klik **Publish**.
-3. **Cara kerja keamanan Rules ini:**
-   - Root database terkunci total (`.read: false`, `.write: false`).
-   - Pengunjung umum hanya dapat **membaca** konten website (`config`, `catalog`, `bundles`, `testimonials`, `faq`).
-   - Hanya **Admin yang login** (`auth != null`) melalui `setting.html` yang dapat mengubah harga, produk, pengaturan, membaca seluruh daftar order, dan mengubah status tiket.
-   - Pengunjung umum hanya diperbolehkan **membuat tiket baru** berformat `WWN-XXXXXX` dengan status awal `"Diterima"`, serta melacak tiket miliknya sendiri berdasarkan kode tiket (tidak bisa mengintip daftar pelanggan lain ataupun menghapus/mengubah tiket).
-   - *Opsional Keamanan Ekstra*: Jika proyek Firebase `dasborusaha` dipakai bersama aplikasi lain yang memiliki user non-admin, ubah seluruh kondisi `auth != null` pada `database.rules.json` menjadi:
-     ```text
-     auth != null && auth.token.email == 'wawancellcomp@gmail.com'
-     ```
+3. **Cakupan keamanan Rules:**
+   - Root database terkunci (`.read: false`, `.write: false`).
+   - Publik hanya dapat membaca `config`, `catalog`, `bundles`, `testimonials`, dan `faq`.
+   - Hanya akun dengan email `wawancellcomp@gmail.com` yang dapat mengelola data konfigurasi/katalog/konten serta membaca, mengubah, dan menghapus seluruh tiket.
+   - Publik hanya dapat membuat tiket baru berkunci `WWN-XXXXXX` dengan status awal `Diterima`. Tiket tidak dapat ditimpa atau dihapus oleh publik; pembacaan hanya tersedia langsung pada key tiket, bukan daftar tiket.
+   - Panel `setting.html` juga membatasi akses antarmuka ke email admin tersebut. Rules tetap menjadi pengaman otoritatif di sisi database.
 
 ### Langkah 3 — Verifikasi Cloudinary
 - Pastikan pada dashboard Cloudinary (`cloudName: y2k0oqrl`), upload preset bernama **`photobooth`** menggunakan mode **Unsigned** agar unggah file dari browser berjalan lancar.
@@ -86,7 +85,7 @@ wawancellcomp/
 
 ## 5. Deploy ke Domain `wawancellcomp.my.id`
 
-Upload seluruh file (`index.html`, `style.css`, `app.js`, `setting.html`, `logo.jpg`) ke layanan hosting pilihan Anda (**Firebase Hosting**, **Cloudflare Pages**, **Netlify**, atau **cPanel/Hosting konvensional**), lalu arahkan DNS domain `wawancellcomp.my.id` ke hosting tersebut.
+Upload seluruh file (`index.html`, `style.css`, `app.js`, `setting.html`, `logo.jpg`, `robots.txt`, dan `sitemap.xml`) ke layanan hosting pilihan Anda (**Firebase Hosting**, **Cloudflare Pages**, **Netlify**, atau **cPanel/Hosting konvensional**), lalu arahkan DNS domain `wawancellcomp.my.id` ke hosting tersebut. Halaman Admin sengaja dikecualikan dari sitemap dan diberi `noindex`.
 
 **Kontak Resmi:**
 - **Alamat:** Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara

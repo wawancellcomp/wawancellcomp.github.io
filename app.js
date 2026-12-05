@@ -711,6 +711,7 @@ const DIAGNOSTIC_DETAILS = {
 let cart = JSON.parse(localStorage.getItem("wwn_cart_v1") || "[]");
 let activeCatalogFilter = "all";
 let uploadedAttachment = null;
+let activeFocusTrap = null;
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -735,6 +736,125 @@ function generateTicketCode() {
 
 function normalizePhone(phone) {
   return String(phone || "").replace(/\D/g, "");
+}
+
+function isValidIndonesianPhone(phone) {
+  const input = String(phone || "").trim();
+  if (!/^[+0-9\s()-]+$/.test(input)) return false;
+  let digits = normalizePhone(phone);
+  if (digits.startsWith("62")) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = digits.slice(1);
+  return /^8[1-9]\d{7,10}$/.test(digits);
+}
+
+function isValidCustomerName(name) {
+  const value = String(name || "").trim();
+  return value.length >= 2 && value.length <= 100 && !/[^\p{L}\p{M}\s.'’\-]/u.test(value);
+}
+
+function getIndonesianToday() {
+  const now = new Date();
+  const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 10);
+}
+
+function isAllowedAttachment(file) {
+  if (!file) return true;
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  return (
+    (file.type === "image/jpeg" && ["jpg", "jpeg"].includes(extension)) ||
+    (file.type === "image/png" && extension === "png") ||
+    (file.type === "application/pdf" && extension === "pdf")
+  );
+}
+
+function isValidAttachment(file) {
+  return isAllowedAttachment(file) && file.size > 0 && file.size <= 10 * 1024 * 1024;
+}
+
+function activateFocusTrap(container, returnFocus, focusSelector, close) {
+  container.inert = false;
+  container.setAttribute("aria-hidden", "false");
+  activeFocusTrap = { container, returnFocus, close };
+  (container.querySelector(focusSelector) || container).focus();
+}
+
+function releaseFocusTrap(container, restoreFocus = true) {
+  if (activeFocusTrap?.container !== container) return;
+  const { returnFocus } = activeFocusTrap;
+  activeFocusTrap = null;
+  container.setAttribute("aria-hidden", "true");
+  container.inert = true;
+  if (restoreFocus && returnFocus?.isConnected && !returnFocus.closest("[inert], .hidden")) {
+    returnFocus.focus();
+  }
+}
+
+function getFocusableElements(container) {
+  return [...container.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter((element) => element.getClientRects().length > 0);
+}
+
+function openAccessibleModal(id, trigger, focusSelector) {
+  const modal = $(`#${id}`);
+  const focusScope = modal?.querySelector(".modal-box");
+  if (!modal || !focusScope) return;
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+  activateFocusTrap(focusScope, trigger, focusSelector, () => closeAccessibleModal(id));
+}
+
+function closeAccessibleModal(id, restoreFocus = true) {
+  const modal = $(`#${id}`);
+  const focusScope = modal?.querySelector(".modal-box");
+  if (!modal || !focusScope) return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden", "true");
+  releaseFocusTrap(focusScope, restoreFocus);
+}
+
+function initKeyboardAccessibility() {
+  document.addEventListener("keydown", (event) => {
+    if (activeFocusTrap && event.key === "Escape") {
+      event.preventDefault();
+      activeFocusTrap.close();
+      return;
+    }
+
+    if (event.key === "Escape" && $("#mobileMenu")?.classList.contains("open")) {
+      const menuButton = $("#mobileMenuBtn");
+      $("#mobileMenu").classList.remove("open");
+      $("#mobileMenu").setAttribute("aria-hidden", "true");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Buka menu navigasi");
+      menuButton.focus();
+      return;
+    }
+
+    if (!activeFocusTrap || event.key !== "Tab") return;
+    const focusable = getFocusableElements(activeFocusTrap.container);
+    if (!focusable.length) {
+      event.preventDefault();
+      activeFocusTrap.container.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === activeFocusTrap.container)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  document.addEventListener("focusin", (event) => {
+    if (!activeFocusTrap || activeFocusTrap.container.contains(event.target)) return;
+    const firstFocusable = getFocusableElements(activeFocusTrap.container)[0];
+    (firstFocusable || activeFocusTrap.container).focus();
+  });
 }
 
 function refreshIcons() {
@@ -1044,11 +1164,19 @@ function initNavbar() {
   });
 
   mobileBtn?.addEventListener("click", () => {
-    mobileMenu.classList.toggle("open");
+    const isOpen = mobileMenu.classList.toggle("open");
+    mobileBtn.setAttribute("aria-expanded", String(isOpen));
+    mobileBtn.setAttribute("aria-label", isOpen ? "Tutup menu navigasi" : "Buka menu navigasi");
+    mobileMenu.setAttribute("aria-hidden", String(!isOpen));
   });
 
   $$(".mobile-link").forEach((link) => {
-    link.addEventListener("click", () => mobileMenu.classList.remove("open"));
+    link.addEventListener("click", () => {
+      mobileMenu.classList.remove("open");
+      mobileBtn.setAttribute("aria-expanded", "false");
+      mobileBtn.setAttribute("aria-label", "Buka menu navigasi");
+      mobileMenu.setAttribute("aria-hidden", "true");
+    });
   });
 }
 
@@ -1110,7 +1238,9 @@ function setHeroMode(modeKey) {
     .join("");
 
   $$(".hero-mode-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.mode === modeKey);
+    const active = btn.dataset.mode === modeKey;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
   });
 
   refreshIcons();
@@ -1420,7 +1550,9 @@ function setBookingTab(type) {
   $("#bkType").value = isPrint ? "percetakan" : "service";
 
   $$(".booking-tab-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.type === (isPrint ? "percetakan" : "service"));
+    const active = btn.dataset.type === (isPrint ? "percetakan" : "service");
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
   });
 
   $("#bkDeviceLabel").textContent = isPrint ? "Judul / Ukuran Cetakan *" : "Tipe Perangkat / Merek *";
@@ -1460,6 +1592,8 @@ async function uploadToCloudinary(file) {
 
 function initBookingForm() {
   setBookingTab("service");
+  const scheduleInput = $("#bkSchedule");
+  scheduleInput.min = getIndonesianToday();
 
   $$(".booking-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => setBookingTab(btn.dataset.type));
@@ -1473,22 +1607,33 @@ function initBookingForm() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 10 * 1024 * 1024) {
+    uploadedAttachment = null;
+    previewEl.classList.add("hidden");
+    if (!isAllowedAttachment(file)) {
       statusEl.className = "upload-status error";
-      statusEl.textContent = "Ukuran file maksimal 10MB. Untuk file lebih besar, cantumkan link Google Drive di catatan.";
+      statusEl.textContent = "Format lampiran harus JPG, PNG, atau PDF dengan ekstensi yang sesuai.";
+      fileInput.value = "";
+      return;
+    }
+
+    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+      statusEl.className = "upload-status error";
+      statusEl.textContent = "Ukuran file harus lebih dari 0 dan maksimal 10MB. Untuk file lebih besar, cantumkan link Google Drive di catatan.";
       fileInput.value = "";
       return;
     }
 
     statusEl.className = "upload-status uploading";
     statusEl.textContent = `Mengunggah "${file.name}" ke Cloudinary...`;
-    previewEl.classList.add("hidden");
+    fileInput.disabled = true;
 
     try {
       const res = await uploadToCloudinary(file);
       uploadedAttachment = {
         url: res.secure_url,
         name: file.name,
+        size: file.size,
+        type: file.type,
         resourceType: res.resource_type
       };
 
@@ -1514,6 +1659,8 @@ function initBookingForm() {
       statusEl.className = "upload-status error";
       statusEl.textContent = "Gagal mengunggah file. Pastikan koneksi stabil atau coba lagi.";
       showToast("Upload Cloudinary gagal.", "error");
+    } finally {
+      fileInput.disabled = false;
     }
   });
 
@@ -1526,11 +1673,41 @@ function initBookingForm() {
     const phone = $("#bkPhone").value.trim();
     const deviceOrPrint = $("#bkDeviceOrPrint").value.trim();
     const category = $("#bkServiceDetail").value;
-    const schedule = $("#bkSchedule").value || "-";
+    const scheduleValue = $("#bkSchedule").value;
+    const schedule = scheduleValue || "-";
     const notes = $("#bkNotes").value.trim();
 
-    if (!name || !phone || !deviceOrPrint || !notes) {
+    if (!isValidCustomerName(name)) {
+      showToast("Nama harus berisi 2-100 karakter yang valid.", "error");
+      $("#bkName").focus();
+      return;
+    }
+
+    if (!isValidIndonesianPhone(phone)) {
+      showToast("Masukkan nomor WhatsApp Indonesia yang valid, misalnya 0812xxxx atau +62812xxxx.", "error");
+      $("#bkPhone").focus();
+      return;
+    }
+
+    if (scheduleValue && scheduleValue < getIndonesianToday()) {
+      showToast("Tanggal booking tidak boleh sebelum hari ini.", "error");
+      scheduleInput.focus();
+      return;
+    }
+
+    if (!deviceOrPrint || !notes) {
       showToast("Mohon lengkapi seluruh kolom bertanda bintang (*).", "error");
+      return;
+    }
+
+    const selectedFile = fileInput.files?.[0];
+    if (selectedFile && (
+      !isValidAttachment(selectedFile) ||
+      uploadedAttachment?.name !== selectedFile.name ||
+      uploadedAttachment?.size !== selectedFile.size
+    )) {
+      showToast("Periksa format, ukuran, dan status unggah lampiran (maksimal 10MB).", "error");
+      fileInput.focus();
       return;
     }
 
@@ -1670,10 +1847,10 @@ function renderCart() {
           <span>${formatRupiah(item.price)}</span>
         </div>
         <div class="cart-item-controls">
-          <button type="button" class="qty-btn" data-qty-minus="${escapeHTML(item.id)}" aria-label="Kurangi">−</button>
+          <button type="button" class="qty-btn" data-qty-minus="${escapeHTML(item.id)}" aria-label="Kurangi jumlah ${escapeHTML(item.name)}">−</button>
           <span class="qty-val">${item.qty}</span>
-          <button type="button" class="qty-btn" data-qty-plus="${escapeHTML(item.id)}" aria-label="Tambah">+</button>
-          <button type="button" class="remove-item-btn" data-remove-id="${escapeHTML(item.id)}" aria-label="Hapus">
+          <button type="button" class="qty-btn" data-qty-plus="${escapeHTML(item.id)}" aria-label="Tambah jumlah ${escapeHTML(item.name)}">+</button>
+          <button type="button" class="remove-item-btn" data-remove-id="${escapeHTML(item.id)}" aria-label="Hapus ${escapeHTML(item.name)} dari keranjang">
             <i data-lucide="trash-2" class="icon-xs"></i>
           </button>
         </div>
@@ -1696,17 +1873,25 @@ function renderCart() {
 }
 
 function openCartDrawer() {
-  $("#cartOverlay").classList.remove("hidden");
-  $("#cartDrawer").classList.add("open");
+  const overlay = $("#cartOverlay");
+  const drawer = $("#cartDrawer");
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("aria-hidden", "false");
+  drawer.classList.add("open");
+  activateFocusTrap(drawer, $("#openCartBtn"), "#closeCartBtn", () => closeCartDrawer(false));
 }
 
-function closeCartDrawer() {
-  $("#cartOverlay").classList.add("hidden");
-  $("#cartDrawer").classList.remove("open");
+function closeCartDrawer(restoreFocus = true) {
+  const overlay = $("#cartOverlay");
+  const drawer = $("#cartDrawer");
+  overlay.classList.add("hidden");
+  overlay.setAttribute("aria-hidden", "true");
+  drawer.classList.remove("open");
+  releaseFocusTrap(drawer, restoreFocus);
 }
 
 function openCheckoutModal() {
-  closeCartDrawer();
+  closeCartDrawer(false);
   const summaryEl = $("#coOrderSummary");
   summaryEl.innerHTML = `
     ${cart
@@ -1727,7 +1912,7 @@ function openCheckoutModal() {
 
   $("#checkoutForm").classList.remove("hidden");
   $("#coSuccessView").classList.add("hidden");
-  $("#checkoutModal").classList.remove("hidden");
+  openAccessibleModal("checkoutModal", $("#openCartBtn"), "#coName");
 }
 
 function initCartAndCheckout() {
@@ -1747,8 +1932,20 @@ function initCartAndCheckout() {
     const delivery = $("#coDelivery").value.trim();
     const notes = $("#coNotes").value.trim() || "-";
 
-    if (!name || !phone || !delivery) {
-      showToast("Mohon lengkapi nama, nomor WhatsApp, dan metode pengambilan.", "error");
+    if (!isValidCustomerName(name)) {
+      showToast("Nama harus berisi 2-100 karakter yang valid.", "error");
+      $("#coName").focus();
+      return;
+    }
+
+    if (!isValidIndonesianPhone(phone)) {
+      showToast("Masukkan nomor WhatsApp Indonesia yang valid, misalnya 0812xxxx atau +62812xxxx.", "error");
+      $("#coPhone").focus();
+      return;
+    }
+
+    if (!delivery) {
+      showToast("Mohon lengkapi metode pengambilan atau alamat pengiriman.", "error");
       return;
     }
 
@@ -1880,12 +2077,8 @@ function renderTrackCards(records) {
 
 function initTrackModal() {
   const openTrack = () => {
-    $("#trackModal").classList.remove("hidden");
-    const inp = $("#trackInput");
-    if (inp) {
-      inp.placeholder = "Masukkan Kode Tiket (contoh: WWN-482910)";
-      setTimeout(() => inp.focus(), 80);
-    }
+    $("#trackInput").placeholder = "Masukkan Kode Tiket (contoh: WWN-482910)";
+    openAccessibleModal("trackModal", document.activeElement, "#trackInput");
   };
 
   $("#openTrackBtn")?.addEventListener("click", openTrack);
@@ -1893,13 +2086,13 @@ function initTrackModal() {
 
   $$("[data-close-modal]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      $(`#${btn.dataset.closeModal}`)?.classList.add("hidden");
+      closeAccessibleModal(btn.dataset.closeModal);
     });
   });
 
   $$(".modal-backdrop").forEach((backdrop) => {
     backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) backdrop.classList.add("hidden");
+      if (e.target === backdrop) closeAccessibleModal(backdrop.id);
     });
   });
 
@@ -1975,11 +2168,11 @@ function renderFAQ() {
   list.innerHTML = FAQ_DATA.map(
     (item, idx) => `
     <div class="faq-item ${idx === 0 ? "open" : ""}">
-      <button type="button" class="faq-question" aria-expanded="${idx === 0}">
+      <button type="button" class="faq-question" aria-expanded="${idx === 0}" aria-controls="faq-answer-${idx}">
         <span>${escapeHTML(item.q)}</span>
         <i data-lucide="plus" class="faq-icon"></i>
       </button>
-      <div class="faq-answer">
+      <div class="faq-answer" id="faq-answer-${idx}" aria-hidden="${idx !== 0}">
         <div class="faq-answer-inner">${escapeHTML(item.a)}</div>
       </div>
     </div>
@@ -1991,7 +2184,13 @@ function renderFAQ() {
       const parent = btn.closest(".faq-item");
       const isOpen = parent.classList.contains("open");
       list.querySelectorAll(".faq-item").forEach((el) => el.classList.remove("open"));
-      if (!isOpen) parent.classList.add("open");
+      list.querySelectorAll(".faq-question").forEach((question) => question.setAttribute("aria-expanded", "false"));
+      list.querySelectorAll(".faq-answer").forEach((answer) => answer.setAttribute("aria-hidden", "true"));
+      if (!isOpen) {
+        parent.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+        parent.querySelector(".faq-answer").setAttribute("aria-hidden", "false");
+      }
     });
   });
 
@@ -1999,6 +2198,7 @@ function renderFAQ() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initKeyboardAccessibility();
   const yearEl = $("#currentYear");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
