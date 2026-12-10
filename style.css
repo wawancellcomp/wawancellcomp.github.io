@@ -1963,6 +1963,19 @@ button {
   border-top: 1px solid var(--border-dark);
 }
 
+.bundle-base-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-muted-light);
+  font-size: 0.78rem;
+}
+
+.bundle-base-price {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
 .bundle-old-price {
   font-size: 0.84rem;
   text-decoration: line-through;
@@ -2273,6 +2286,80 @@ button {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 22px;
+}
+
+.modal-discount {
+  max-width: 500px;
+}
+
+.bundle-discount-content {
+  display: grid;
+  gap: 18px;
+}
+
+.bundle-discount-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--text-muted-dark);
+}
+
+.discount-spinner {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border: 3px solid rgba(201, 164, 92, 0.25);
+  border-top-color: var(--gold-dark);
+  border-radius: 50%;
+  animation: discount-spin 0.75s linear infinite;
+}
+
+@keyframes discount-spin {
+  to { transform: rotate(360deg); }
+}
+
+.bundle-discount-offer h4 {
+  margin-bottom: 8px;
+  font-size: 1.15rem;
+}
+
+.bundle-discount-offer > p {
+  margin-bottom: 14px;
+  color: var(--text-muted-dark);
+}
+
+.discount-price-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.discount-price-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.discount-price-list dt {
+  color: var(--text-muted-dark);
+}
+
+.discount-price-list dd {
+  margin: 0;
+  text-align: right;
+}
+
+.discount-price-list dd strong {
+  color: var(--text-dark);
+  font-weight: 700;
+}
+
+.bundle-discount-offer .discount-terms {
+  margin-bottom: 0;
+  font-size: 0.86rem;
 }
 
 .modal-eyebrow {
