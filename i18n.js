@@ -524,6 +524,15 @@ const ATTRIBUTE_ENGLISH = {
   "Lacak Order": "Track Order",
   "Buka Keranjang": "Open Cart",
   "Pilih bahasa": "Choose language",
+  "Ilustrasi teknisi sedang memperbaiki perangkat komputer": "Illustrative photo of a technician repairing computer hardware",
+  "Ilustrasi dokumen hasil cetak": "Illustrative photo of printed documents",
+  "Ilustrasi kamera untuk layanan studio foto": "Illustrative photo of a camera for the photo studio",
+  "Ilustrasi komponen untuk upgrade SSD": "Illustration of computer hardware for an SSD upgrade",
+  "Ilustrasi perangkat keras komputer": "Illustration of computer hardware",
+  "Ilustrasi komponen memori komputer": "Illustration of a computer memory component",
+  "Ilustrasi keyboard wireless": "Illustration of a wireless keyboard",
+  "Ilustrasi produk komputer": "Illustration of a computer product",
+  "Foto ilustrasi produk komputer": "Illustrative product photo of computer hardware",
   "Buka menu navigasi": "Open navigation menu",
   "Tutup menu navigasi": "Close navigation menu",
   "Tutup": "Close",
@@ -539,7 +548,7 @@ const ATTRIBUTE_ENGLISH = {
   "Contoh: Sekalian pasang di laptop / ukuran spanduk 3x1m": "e.g. Install it in my laptop / 3×1m banner"
 };
 
-const ATTRIBUTE_NAMES = ["placeholder", "aria-label", "title"];
+const ATTRIBUTE_NAMES = ["placeholder", "aria-label", "title", "alt"];
 const nodeTranslations = new WeakMap();
 const attributeTranslations = new WeakMap();
 
@@ -592,7 +601,7 @@ function applyLanguage(language) {
     record.rendered = nextValue;
   }
 
-  document.querySelectorAll("input, textarea, button, a, [aria-label]").forEach((element) => {
+  document.querySelectorAll("input, textarea, button, a, img, [aria-label]").forEach((element) => {
     let elementRecords = attributeTranslations.get(element);
     if (!elementRecords) {
       elementRecords = new Map();

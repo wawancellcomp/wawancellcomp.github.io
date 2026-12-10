@@ -87,10 +87,10 @@ wawancellcomp/
 
 ## 5. Deploy ke Domain `wawancellcomp.my.id`
 
-Upload seluruh file (`index.html`, `style.css`, `app.js`, `setting.html`, `logo.jpg`, `robots.txt`, dan `sitemap.xml`) ke layanan hosting pilihan Anda (**Firebase Hosting**, **Cloudflare Pages**, **Netlify**, atau **cPanel/Hosting konvensional**), lalu arahkan DNS domain `wawancellcomp.my.id` ke hosting tersebut. Halaman Admin sengaja dikecualikan dari sitemap dan diberi `noindex`.
+Upload seluruh file dan folder aset (`index.html`, `style.css`, `app.js`, `i18n.js`, `setting.html`, `logo.jpg`, `assets/`, `robots.txt`, dan `sitemap.xml`) ke layanan hosting pilihan Anda (**Firebase Hosting**, **Cloudflare Pages**, **Netlify**, atau **cPanel/Hosting konvensional**), lalu arahkan DNS domain `wawancellcomp.my.id` ke hosting tersebut. Halaman Admin sengaja dikecualikan dari sitemap dan diberi `noindex`.
 
 **Kontak Resmi:**
 - **Alamat:** Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara
 - **WhatsApp:** `0822-1188-2667`
-- **Email:** `Wawancellcomp@gmail.com`
+- **Email:** `cs@wawancellcomp.my.id`
 - **Studio Foto:** `https://photobooth.wawancellcomp.my.id`

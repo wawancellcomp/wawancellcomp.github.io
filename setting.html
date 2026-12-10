@@ -731,7 +731,7 @@
         logoUrl: "logo.jpg",
         waNumber: "6282211882667",
         waDisplay: "0822-1188-2667",
-        email: "Wawancellcomp@gmail.com",
+        email: "cs@wawancellcomp.my.id",
         address: "Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara",
         hours: "Buka: Senin – Sabtu • 08.00 – 21.00 WIB",
         studioUrl: "https://photobooth.wawancellcomp.my.id",
@@ -880,7 +880,12 @@
           get(child(dbRef, `${DB_ROOT}/faq`)),
           get(child(dbRef, `${DB_ROOT}/tickets`))
         ]);
-        if (configSnap.exists()) state.config = { ...DEFAULT_DATA.config, ...configSnap.val() };
+        if (configSnap.exists()) {
+          state.config = { ...DEFAULT_DATA.config, ...configSnap.val() };
+          if (state.config.email?.toLowerCase() === "wawancellcomp@gmail.com") {
+            state.config.email = DEFAULT_DATA.config.email;
+          }
+        }
         if (catalogSnap.exists()) {
           const value = catalogSnap.val();
           state.catalog = Array.isArray(value) ? value : Object.values(value);
