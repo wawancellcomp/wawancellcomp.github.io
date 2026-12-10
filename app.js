@@ -35,6 +35,7 @@ const CLOUDINARY_CONFIG = {
 
 const DB_ROOT = "wawancellcomp";
 const RTDB_TICKETS = `${DB_ROOT}/tickets`;
+const DEFAULT_CONTACT_EMAIL = "cs@wawancellcomp.my.id";
 
 // Inisialisasi Firebase
 const firebaseApp = initializeApp(firebaseConfig);
@@ -49,7 +50,7 @@ let SITE_CONFIG = {
   logoUrl: "logo.jpg",
   waNumber: "6282211882667",
   waDisplay: "0822-1188-2667",
-  email: "Wawancellcomp@gmail.com",
+  email: DEFAULT_CONTACT_EMAIL,
   address: "Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara",
   hours: "Buka: Senin – Sabtu • 08.00 – 21.00 WIB",
   studioUrl: "https://photobooth.wawancellcomp.my.id",
@@ -1105,6 +1106,9 @@ async function syncLiveDataFromFirebase() {
 
     if (cfgSnap && cfgSnap.exists()) {
       SITE_CONFIG = { ...SITE_CONFIG, ...cfgSnap.val() };
+      if (SITE_CONFIG.email?.toLowerCase() === "wawancellcomp@gmail.com") {
+        SITE_CONFIG.email = DEFAULT_CONTACT_EMAIL;
+      }
       applySiteConfigToDOM();
     }
 
@@ -1272,6 +1276,14 @@ function initHeroInteractive() {
 // ==========================================================================
 // 7. KATALOG, BUNDLING & TESTIMONI
 // ==========================================================================
+const SPAREPART_IMAGE_BY_ID = {
+  "sp-ssd-256": "assets/images/part-ssd.webp",
+  "sp-hdd-1tb": "assets/images/part-hdd.webp",
+  "sp-ram-8gb": "assets/images/part-ram.webp",
+  "sp-logitech-combo": "assets/images/part-keyboard.webp",
+  "sp-logitech-mouse": "assets/images/part-mouse.webp"
+};
+
 function renderCatalog(filter = "all") {
   activeCatalogFilter = filter;
   const grid = $("#catalogGrid");
@@ -1291,9 +1303,11 @@ function renderCatalog(filter = "all") {
             <span class="catalog-cat-tag">${escapeHTML(item.categoryLabel)}</span>
             <span class="catalog-brand-badge">${escapeHTML(item.brand)}</span>
           </div>
-          <div class="catalog-icon-box">
-            <i data-lucide="${escapeHTML(item.icon || "box")}"></i>
-          </div>
+          ${
+            item.category === "sparepart"
+              ? `<img class="catalog-product-image" src="${SPAREPART_IMAGE_BY_ID[item.id] || "assets/images/part-ram.webp"}" alt="Foto ilustrasi produk komputer" width="640" height="427" loading="lazy" decoding="async" />`
+              : `<div class="catalog-icon-box"><i data-lucide="${escapeHTML(item.icon || "box")}"></i></div>`
+          }
           <h3 class="catalog-title">${escapeHTML(item.name)}</h3>
           <p class="catalog-desc">${escapeHTML(item.desc)}</p>
         </div>
