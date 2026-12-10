@@ -327,45 +327,73 @@ let BUNDLES = [
     id: "bnd-ngebut",
     featured: true,
     badge: "PALING POPULER",
-    title: "Paket Laptop Ngebut",
-    desc: "Solusi tuntas untuk laptop lemot agar kembali responsif seperti baru.",
+    title: "Paket Laptop Lawas Jadi Ngebut",
+    desc: "Upgrade dan perawatan untuk membantu laptop lawas kembali responsif.",
     items: [
-      "SSD 256GB Original + Pemasangan",
+      "SSD 128GB Original + RAM DDR3 8GB",
       "Instal Ulang OS & Aplikasi Kerja",
       "Cleaning Kipas & Ganti Thermal Paste"
     ],
-    oldPrice: 525000,
-    price: 465000
+    oldPrice: 1000000,
+    price: 1000000
   },
   {
     id: "bnd-workstation",
     featured: false,
     badge: "PRODUKTIVITAS",
-    title: "Paket Kerja Logitech",
-    desc: "Upgrade kenyamanan meja kerja Anda tanpa kabel kusut dan bebas lag.",
+    title: "Paket Kerja Maksimal",
+    desc: "Penyimpanan eksternal, pengecekan perangkat, dan cloud storage untuk kerja.",
     items: [
-      "Logitech Wireless Keyboard & Mouse Combo",
-      "RAM 8GB DDR4 + Jasa Pasang",
-      "Cek Kesehatan Sistem Gratis"
+      "Hardisk Eksternal 1 TB",
+      "Cek Kesehatan Sistem dan perangkat",
+      "Aplikasi penyimpanan cloud 1 TB"
     ],
-    oldPrice: 605000,
-    price: 555000
+    oldPrice: 1000000,
+    price: 1000000
   },
   {
     id: "bnd-event",
     featured: false,
-    badge: "ACARA & LEMBAGA",
-    title: "Paket Cetak Event Lengkap",
-    desc: "Sekali pesan untuk kebutuhan spanduk, banner, dan sertifikat kegiatan.",
+    badge: "PHOTOBOOTH",
+    title: "Paket Event Photobooth",
+    desc: "Paket photobooth praktis untuk memeriahkan acara dan mengabadikan momen.",
     items: [
-      "1 Spanduk Acara (3×1 meter)",
       "1 Set X-Banner 60×160 cm",
-      "20 Lembar Sertifikat Kertas Premium"
+      "40 Lembar Foto Strip",
+      "Durasi 1 Jam",
+      "Free Sewa Backdrop + Aksesoris"
     ],
-    oldPrice: 275000,
-    price: 235000
+    oldPrice: 450000,
+    price: 450000
   }
 ];
+
+let activeDiscountBundle = null;
+let bundleDiscountRequestId = 0;
+
+const LEGACY_BUNDLE_REPLACEMENTS = {
+  "bnd-ngebut": {
+    legacyTitle: "Paket Laptop Ngebut",
+    replacement: BUNDLES[0]
+  },
+  "bnd-workstation": {
+    legacyTitle: "Paket Kerja Logitech",
+    replacement: BUNDLES[1]
+  },
+  "bnd-event": {
+    legacyTitle: "Paket Cetak Event Lengkap",
+    replacement: BUNDLES[2]
+  }
+};
+
+function migrateLegacyBundles(bundles) {
+  return bundles.map((bundle) => {
+    const migration = LEGACY_BUNDLE_REPLACEMENTS[bundle?.id];
+    return migration?.legacyTitle === bundle?.title
+      ? { ...bundle, ...migration.replacement }
+      : bundle;
+  });
+}
 
 let TESTIMONIALS = [
   {
@@ -1125,7 +1153,7 @@ async function syncLiveDataFromFirebase() {
       const rawBnd = bndSnap.val();
       const arr = Array.isArray(rawBnd) ? rawBnd : Object.values(rawBnd);
       if (arr.length > 0) {
-        BUNDLES = arr;
+        BUNDLES = migrateLegacyBundles(arr);
         renderBundles();
       }
     }
@@ -1347,7 +1375,7 @@ function renderBundles() {
   if (!container) return;
 
   container.innerHTML = BUNDLES.map((b) => {
-    const saveAmount = Math.max(0, Number(b.oldPrice) - Number(b.price));
+    const basePrice = Number(b.oldPrice || b.price);
     const itemsArr = Array.isArray(b.items) ? b.items : [];
     return `
       <article class="bundle-card ${b.featured ? "featured" : ""}">
@@ -1361,29 +1389,87 @@ function renderBundles() {
         </div>
         <div>
           <div class="bundle-price-block">
-            <span class="bundle-old-price">${formatRupiah(b.oldPrice)}</span>
-            <span class="bundle-save-tag">Hemat ${formatRupiah(saveAmount)}</span>
-            <span class="bundle-new-price">${formatRupiah(b.price)}</span>
+            <span class="bundle-base-label">Harga Awal</span>
+            <span class="bundle-base-price">${formatRupiah(basePrice)}</span>
           </div>
-          <button type="button" class="btn btn-gold btn-block" data-add-bundle="${escapeHTML(b.id)}">
-            Pilih Paket Ini
+          <button type="button" class="btn btn-gold btn-block" data-request-bundle-discount="${escapeHTML(b.id)}">
+            Minta Diskon
           </button>
         </div>
       </article>
     `;
   }).join("");
 
-  container.querySelectorAll("[data-add-bundle]").forEach((btn) => {
+  container.querySelectorAll("[data-request-bundle-discount]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const bundle = BUNDLES.find((b) => b.id === btn.dataset.addBundle);
-      if (bundle) {
-        addToCart({ id: bundle.id, name: bundle.title, price: Number(bundle.price) });
-        openCartDrawer();
-      }
+      const bundle = BUNDLES.find((b) => b.id === btn.dataset.requestBundleDiscount);
+      if (bundle) requestBundleDiscount(bundle, btn);
     });
   });
 
   refreshIcons();
+}
+
+function requestBundleDiscount(bundle, trigger) {
+  const requestId = ++bundleDiscountRequestId;
+  activeDiscountBundle = bundle;
+  const status = $("#bundleDiscountStatus");
+  const offer = $("#bundleDiscountOffer");
+  const acceptButton = $("#acceptBundleDiscountBtn");
+  if (!status || !offer || !acceptButton) return;
+
+  status.textContent = "Sedang meminta diskon...";
+  status.classList.remove("hidden");
+  offer.classList.add("hidden");
+  acceptButton.classList.add("hidden");
+  openAccessibleModal("bundleDiscountModal", trigger, "#bundleDiscountCloseBtn");
+
+  window.setTimeout(() => {
+    if (
+      requestId !== bundleDiscountRequestId ||
+      activeDiscountBundle !== bundle ||
+      $("#bundleDiscountModal")?.classList.contains("hidden")
+    ) return;
+    const locale = document.documentElement.lang === "en" ? "en-US" : "id-ID";
+    const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date());
+    const basePrice = Number(bundle.oldPrice || bundle.price);
+    const discountedPrice = Math.round(basePrice * 0.8);
+    const minimumDeposit = Math.ceil(discountedPrice * 0.5);
+
+    status.classList.add("hidden");
+    offer.innerHTML = `
+      <h4><span>${escapeHTML(bundle.title)}</span> — <span>${escapeHTML(month)}</span></h4>
+      <p><span>Diskon</span> 20% <span>untuk bulan</span> ${escapeHTML(month)}.</p>
+      <dl class="discount-price-list">
+        <div><dt>Harga awal</dt><dd><strong>${formatRupiah(basePrice)}</strong></dd></div>
+        <div><dt>Harga setelah diskon</dt><dd><strong>${formatRupiah(discountedPrice)}</strong></dd></div>
+        <div><dt>DP minimal (50%)</dt><dd><strong>${formatRupiah(minimumDeposit)}</strong></dd></div>
+      </dl>
+      <p class="discount-terms">Diskon berlaku dengan pembayaran DP minimal 50% dari harga setelah diskon.</p>
+    `;
+    offer.classList.remove("hidden");
+    acceptButton.textContent = "Pilih Paket Ini";
+    acceptButton.classList.remove("hidden");
+    acceptButton.dataset.bundleId = bundle.id;
+    acceptButton.dataset.discountedPrice = String(discountedPrice);
+    acceptButton.focus();
+    refreshIcons();
+  }, 650);
+}
+
+function initBundleDiscountModal() {
+  $("#acceptBundleDiscountBtn")?.addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    const bundle = BUNDLES.find((item) => item.id === button.dataset.bundleId);
+    const price = Number(button.dataset.discountedPrice);
+    if (!bundle || !Number.isFinite(price)) return;
+
+    activeDiscountBundle = null;
+    bundleDiscountRequestId += 1;
+    closeAccessibleModal("bundleDiscountModal");
+    addToCart({ id: bundle.id, name: bundle.title, price });
+    openCartDrawer();
+  });
 }
 
 function renderTestimonials() {
@@ -2229,6 +2315,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initBookingForm();
   initCartAndCheckout();
   initTrackModal();
+  initBundleDiscountModal();
   renderFAQ();
   refreshIcons();
 

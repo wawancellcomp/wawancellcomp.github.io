@@ -757,9 +757,9 @@
         { id: "prt-sertifikat", category: "percetakan", categoryLabel: "Percetakan", brand: "Kertas Tebal", icon: "award", name: "Cetak Sertifikat / Piagam (10 Lembar)", desc: "Art Carton / Linen 230–260gsm ukuran A4, cocok untuk event & lembaga.", price: 45000, unit: "/ 10 lbr", active: true }
       ],
       bundles: [
-        { id: "bnd-ngebut", featured: true, badge: "PALING POPULER", title: "Paket Laptop Ngebut", desc: "Solusi tuntas untuk laptop lemot agar kembali responsif seperti baru.", items: ["SSD 256GB Original + Pemasangan", "Instal Ulang OS & Aplikasi Kerja", "Cleaning Kipas & Ganti Thermal Paste"], oldPrice: 525000, price: 465000 },
-        { id: "bnd-workstation", featured: false, badge: "PRODUKTIVITAS", title: "Paket Kerja Logitech", desc: "Upgrade kenyamanan meja kerja Anda tanpa kabel kusut dan bebas lag.", items: ["Logitech Wireless Keyboard & Mouse Combo", "RAM 8GB DDR4 + Jasa Pasang", "Cek Kesehatan Sistem Gratis"], oldPrice: 605000, price: 555000 },
-        { id: "bnd-event", featured: false, badge: "ACARA & LEMBAGA", title: "Paket Cetak Event Lengkap", desc: "Sekali pesan untuk kebutuhan spanduk, banner, dan sertifikat kegiatan.", items: ["1 Spanduk Acara (3×1 meter)", "1 Set X-Banner 60×160 cm", "20 Lembar Sertifikat Kertas Premium"], oldPrice: 275000, price: 235000 }
+        { id: "bnd-ngebut", featured: true, badge: "PALING POPULER", title: "Paket Laptop Lawas Jadi Ngebut", desc: "Upgrade dan perawatan untuk membantu laptop lawas kembali responsif.", items: ["SSD 128GB Original + RAM DDR3 8GB", "Instal Ulang OS & Aplikasi Kerja", "Cleaning Kipas & Ganti Thermal Paste"], oldPrice: 1000000, price: 1000000 },
+        { id: "bnd-workstation", featured: false, badge: "PRODUKTIVITAS", title: "Paket Kerja Maksimal", desc: "Penyimpanan eksternal, pengecekan perangkat, dan cloud storage untuk kerja.", items: ["Hardisk Eksternal 1 TB", "Cek Kesehatan Sistem dan perangkat", "Aplikasi penyimpanan cloud 1 TB"], oldPrice: 1000000, price: 1000000 },
+        { id: "bnd-event", featured: false, badge: "PHOTOBOOTH", title: "Paket Event Photobooth", desc: "Paket photobooth praktis untuk memeriahkan acara dan mengabadikan momen.", items: ["1 Set X-Banner 60×160 cm", "40 Lembar Foto Strip", "Durasi 1 Jam", "Free Sewa Backdrop + Aksesoris"], oldPrice: 450000, price: 450000 }
       ],
       testimonials: [
         { name: "Rizal Pratama", service: "Upgrade SSD & Service Laptop", rating: 5, text: "Laptop kerja saya awalnya lemot parah. Setelah konsultasi dan upgrade SSD + instal ulang di sini, langsung ngebut dan dikasih tahu progresnya jelas." },
@@ -773,6 +773,20 @@
         { q: "Bagaimana cara memesan layanan Studio Foto atau Photobooth?", a: "Klik menu Studio Foto — Anda akan langsung diarahkan ke portal khusus kami di photobooth.wawancellcomp.my.id." }
       ]
     };
+
+    function migrateLegacyBundles(bundles) {
+      const currentDefaults = new Map(DEFAULT_DATA.bundles.map((bundle) => [bundle.id, bundle]));
+      const legacyTitles = {
+        "bnd-ngebut": "Paket Laptop Ngebut",
+        "bnd-workstation": "Paket Kerja Logitech",
+        "bnd-event": "Paket Cetak Event Lengkap"
+      };
+      return bundles.map((bundle) =>
+        legacyTitles[bundle?.id] === bundle?.title && currentDefaults.has(bundle.id)
+          ? { ...bundle, ...currentDefaults.get(bundle.id) }
+          : bundle
+      );
+    }
 
     let state = {
       config: { ...DEFAULT_DATA.config },
@@ -892,7 +906,7 @@
         }
         if (bundlesSnap.exists()) {
           const value = bundlesSnap.val();
-          state.bundles = Array.isArray(value) ? value : Object.values(value);
+          state.bundles = migrateLegacyBundles(Array.isArray(value) ? value : Object.values(value));
         }
         if (testimonialsSnap.exists()) {
           const value = testimonialsSnap.val();

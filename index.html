@@ -629,7 +629,7 @@
       <div class="bundle-header reveal">
         <span class="section-index">PAKET BUNDLING HEMAT</span>
         <h2 class="editorial-heading">Satu paket, <em>lebih hemat.</em></h2>
-        <p class="editorial-desc">Pilih paket kombinasi populer untuk upgrade laptop menyeluruh atau kebutuhan cetak acara sekaligus.</p>
+        <p class="editorial-desc">Pilih paket servis laptop, produktivitas kerja, atau photobooth. Minta diskon bulan ini dengan DP minimal 50%.</p>
       </div>
 
       <div class="bundle-grid reveal" id="bundleList">
@@ -869,6 +869,30 @@
         <a href="#" target="_blank" rel="noopener" class="btn btn-gold btn-block" id="coWaLink">
           <i data-lucide="message-circle"></i> Lanjut Konfirmasi via WhatsApp
         </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="bundleDiscountModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="bundleDiscountTitle">
+    <div class="modal-box modal-discount" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">PROMO BULAN INI</span>
+          <h3 id="bundleDiscountTitle">Minta Diskon Paket</h3>
+        </div>
+        <button type="button" class="icon-close-btn" id="bundleDiscountCloseBtn" data-close-modal="bundleDiscountModal" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="bundle-discount-content">
+        <p class="bundle-discount-status" id="bundleDiscountStatus" role="status" aria-live="polite">
+          <span class="discount-spinner" aria-hidden="true"></span>
+          Sedang meminta diskon...
+        </p>
+        <div class="bundle-discount-offer hidden" id="bundleDiscountOffer"></div>
+        <button type="button" class="btn btn-gold btn-block hidden" id="acceptBundleDiscountBtn">
+          Pilih Paket Ini
+        </button>
       </div>
     </div>
   </div>
