@@ -25,6 +25,7 @@ wawancellcomp/
 ├── index.html            # Halaman utama landing page (wawancellcomp.my.id)
 ├── style.css             # Desain visual, animasi scroll, efek 3D & responsif
 ├── app.js                # Logika utama, Panduan Diagnosa, Firebase Sync, Cloudinary, Keranjang & Lacak Order
+├── i18n.js               # Terjemahan antarmuka Indonesia/Inggris dan sakelar bahasa
 ├── setting.html          # Panel Admin & Pengaturan Website (dilindungi login Firebase Auth)
 ├── database.rules.json   # Aturan keamanan produksi Firebase Realtime Database (bukan mode test)
 ├── robots.txt            # Aturan perayapan dan referensi sitemap
@@ -44,6 +45,7 @@ wawancellcomp/
 - **Keranjang Belanja & Quick Checkout**: Memudahkan pemesanan sparepart, produk Logitech, layanan cetak, dan paket bundling hemat dengan validasi nama dan nomor WhatsApp Indonesia.
 - **Lacak Order Real-Time**: Pelanggan dapat memantau status servis/cetak beserta catatan terbaru teknisi menggunakan kode tiket `WWN-XXXXXX`.
 - **Sinkronisasi Live**: Semua harga, katalog, logo, teks hero, kontak, testimoni, dan FAQ otomatis mengikuti pengaturan dari `setting.html`.
+- **Bahasa Indonesia / English**: Gunakan tombol EN / ID di navigasi atas. Pilihan bahasa disimpan pada browser dan mencakup konten halaman serta komponen dinamis bawaan.
 
 ### B. Panel Admin & Pengaturan (`setting.html`)
 - Dilindungi login **Firebase Authentication (Email & Password)**.
