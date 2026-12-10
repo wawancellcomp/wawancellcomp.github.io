@@ -355,6 +355,34 @@ button {
   gap: 10px;
 }
 
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted-light);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.language-option {
+  padding: 3px 4px;
+  border-radius: 4px;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.language-option.active {
+  color: var(--gold-light);
+}
+
+.language-option:hover {
+  color: var(--text-light);
+}
+
 .btn-ghost-nav {
   display: inline-flex;
   align-items: center;
@@ -2551,6 +2579,13 @@ button {
   }
   .btn-ghost-nav span {
     display: none;
+  }
+  .nav-actions {
+    gap: 7px;
+  }
+  .language-switch {
+    gap: 2px;
+    padding: 4px 5px;
   }
   .service-metrics-grid,
   .catalog-grid,

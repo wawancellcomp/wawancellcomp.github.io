@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>WAWANCELLCOMP — Reparasi PC/Laptop, Sparepart, Percetakan & Studio Foto</title>
-  <meta name="description" content="Layanan profesional Service PC & Laptop, Sparepart SSD/HDD/RAM & Logitech Wireless, Percetakan Dokumen/Spanduk/Banner/Foto/Sertifikat, serta Studio Foto & Photobooth di Sei Kamah II, Asahan." />
+  <title>Service PC & Laptop, Percetakan di Asahan | WAWANCELLCOMP</title>
+  <meta name="description" content="Servis PC dan laptop, sparepart, percetakan, serta studio foto di Sei Kamah II, Asahan. Konsultasi dan booking layanan WAWANCELLCOMP melalui WhatsApp." />
   <link rel="canonical" href="https://wawancellcomp.my.id/" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
 
   <!-- Open Graph -->
-  <meta property="og:title" content="WAWANCELLCOMP — Solusi Teknologi, Percetakan & Studio Foto" />
-  <meta property="og:description" content="Service PC/Laptop bergaransi, Sparepart Original & Logitech, Percetakan lengkap, dan Studio Foto Photobooth." />
+  <meta property="og:title" content="Service PC & Laptop, Percetakan di Asahan | WAWANCELLCOMP" />
+  <meta property="og:description" content="Servis PC dan laptop, sparepart, percetakan, serta studio foto di Sei Kamah II, Asahan. Konsultasi dan booking layanan WAWANCELLCOMP melalui WhatsApp." />
   <meta property="og:url" content="https://wawancellcomp.my.id/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="WAWANCELLCOMP" />
   <meta property="og:locale" content="id_ID" />
   <meta property="og:image" content="https://wawancellcomp.my.id/logo.jpg" />
   <meta property="og:image:alt" content="Logo WAWANCELLCOMP" />
+  <meta property="og:image:type" content="image/jpeg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="WAWANCELLCOMP — Solusi Teknologi, Percetakan & Studio Foto" />
-  <meta name="twitter:description" content="Service PC/Laptop, sparepart, percetakan lengkap, serta Studio Foto & Photobooth di Sei Kamah II, Asahan." />
+  <meta name="twitter:title" content="Service PC & Laptop, Percetakan di Asahan | WAWANCELLCOMP" />
+  <meta name="twitter:description" content="Servis PC dan laptop, sparepart, percetakan, serta studio foto di Sei Kamah II, Asahan. Konsultasi dan booking layanan WAWANCELLCOMP melalui WhatsApp." />
   <meta name="twitter:image" content="https://wawancellcomp.my.id/logo.jpg" />
   <meta name="twitter:image:alt" content="Logo WAWANCELLCOMP" />
 
@@ -29,11 +30,18 @@
   {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "Store"],
+    "@id": "https://wawancellcomp.my.id/#business",
     "name": "WAWANCELLCOMP",
+    "description": "Servis PC dan laptop, penjualan sparepart, percetakan, serta studio foto di Sei Kamah II, Asahan.",
     "url": "https://wawancellcomp.my.id/",
     "image": "https://wawancellcomp.my.id/logo.jpg",
     "telephone": "+6282211882667",
     "email": "Wawancellcomp@gmail.com",
+    "knowsLanguage": ["Indonesian", "English"],
+    "areaServed": [
+      { "@type": "AdministrativeArea", "name": "Kabupaten Asahan" },
+      { "@type": "AdministrativeArea", "name": "Sumatera Utara" }
+    ],
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Jln. Besar Sei Kamah II",
@@ -91,6 +99,11 @@
       </nav>
 
       <div class="nav-actions">
+        <div class="language-switch" role="group" aria-label="Pilih bahasa">
+          <button type="button" class="language-option" data-language="en" aria-pressed="false" lang="en">EN</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" class="language-option active" data-language="id" aria-pressed="true" lang="id">ID</button>
+        </div>
         <button type="button" class="btn-ghost-nav" id="openTrackBtn" aria-label="Lacak Order">
           <i data-lucide="search"></i>
           <span>Lacak Order</span>
@@ -742,7 +755,7 @@
     </div>
 
     <div class="container footer-bottom">
-      <span>© <span id="currentYear">2026</span> WAWANCELLCOMP. Seluruh hak cipta dilindungi.</span>
+      <span>© 2011-<span id="currentYear">2026</span> WAWANCELLCOMP. Seluruh hak cipta dilindungi.</span>
       <span>Domain resmi: wawancellcomp.my.id</span>
     </div>
   </footer>
@@ -855,6 +868,7 @@
   <div class="toast-container" id="toastContainer" role="status" aria-live="polite" aria-atomic="false"></div>
 
   <!-- Main Application Script (ES Module with Firebase SDK) -->
+  <script type="module" src="i18n.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

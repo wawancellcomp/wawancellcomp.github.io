@@ -881,7 +881,8 @@ function showToast(message, type = "info") {
 function formatDateID(isoString) {
   if (!isoString) return "-";
   try {
-    return new Date(isoString).toLocaleString("id-ID", {
+    const locale = document.documentElement.lang === "en" ? "en-US" : "id-ID";
+    return new Date(isoString).toLocaleString(locale, {
       day: "2-digit",
       month: "short",
       year: "numeric",
