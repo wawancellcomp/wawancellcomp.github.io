@@ -2,6 +2,50 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "settings": {
+      "global": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'admin@wawancellcomp.my.id' || auth.token.email === 'wawancellcomp@gmail.com')"
+      },
+      "paket": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'admin@wawancellcomp.my.id' || auth.token.email === 'wawancellcomp@gmail.com')"
+      },
+      "addons": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'admin@wawancellcomp.my.id' || auth.token.email === 'wawancellcomp@gmail.com')"
+      },
+      "promo_link": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'admin@wawancellcomp.my.id' || auth.token.email === 'wawancellcomp@gmail.com')"
+      },
+      "photobooth": {
+        ".read": "auth != null && ((auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved'))",
+        ".write": "auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true",
+        "devices": {
+          "$deviceId": {
+            ".read": "auth != null && ((auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || auth.uid === $deviceId)",
+            ".write": "auth != null && ((auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth.token.firebase.sign_in_provider === 'anonymous' && auth.uid === $deviceId && ((!data.exists() && newData.child('status').val() === 'pending') || (data.exists() && (newData.child('status').val() === data.child('status').val() || (data.child('status').val() === 'revoked' && newData.child('status').val() === 'pending'))))))",
+            ".validate": "auth != null && ((auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || newData.hasChildren(['name', 'status', 'registeredAt', 'lastSeenAt']))",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "status": {
+              ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'revoked')"
+            },
+            "registeredAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "lastSeenAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
     "wawancellcomp": {
       ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
       "config": {
@@ -27,6 +71,11 @@
       "tickets": {
         ".read": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
         ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
+        ".indexOn": [
+          "createdAt",
+          "status",
+          "phoneNormalized"
+        ],
         "$ticketId": {
           ".read": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/)",
           ".write": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (!data.exists() && newData.exists() && $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/))",
@@ -90,6 +139,66 @@
           }
         }
       }
+    },
+    "wcc_photobooth": {
+      "active_config": {
+        ".read": "auth != null && ((auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved'))",
+        ".write": "auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['updatedAt']) && newData.child('updatedAt').isNumber()"
+      },
+      "sessions": {
+        ".read": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (query.orderByChild === 'id' && query.equalTo != null && query.limitToFirst === 1)",
+        ".indexOn": [
+          "id"
+        ],
+        "$sessionKey": {
+          ".write": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && !data.exists() && newData.exists())",
+          ".validate": "newData.hasChildren(['id', 'createdAt', 'eventName', 'mode', 'dataUrl']) && newData.child('id').isString() && newData.child('id').val().matches(/^sess_[0-9]{10,}$/) && newData.child('createdAt').isString() && newData.child('createdAt').val().length <= 40 && newData.child('eventName').isString() && newData.child('eventName').val().length <= 120 && newData.child('mode').isString() && (newData.child('mode').val() === 'photo' || newData.child('mode').val() === 'gif' || newData.child('mode').val() === 'slowmo' || newData.child('mode').val() === 'video') && newData.child('dataUrl').isString() && newData.child('dataUrl').val().matches(/^data:image\\/(jpeg|png|webp);base64,/) && newData.child('dataUrl').val().length <= 5000000"
+        }
+      }
+    },
+    "pendaftaran": {
+      ".read": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && query.orderByChild === 'acceptedDeviceId' && query.equalTo === auth.uid)",
+      ".write": "auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true",
+      ".indexOn": [
+        "acceptedDeviceId"
+      ],
+      "$bookingId": {
+        ".read": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && data.child('acceptedDeviceId').val() === auth.uid)",
+        "status": {
+          ".write": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && root.child('pendaftaran').child($bookingId).child('acceptedDeviceId').val() === auth.uid && ((data.val() === 'Diterima' && newData.val() === 'Dipanggil') || (data.val() === 'Dipanggil' && newData.val() === 'Selesai')))",
+          ".validate": "newData.isString() && (newData.val() === 'Menunggu' || newData.val() === 'Diterima' || newData.val() === 'Dipanggil' || newData.val() === 'Selesai' || newData.val() === 'Ditolak' || newData.val() === 'Dibatalkan')"
+        },
+        "boothOpenedAt": {
+          ".write": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && root.child('pendaftaran').child($bookingId).child('acceptedDeviceId').val() === auth.uid && root.child('pendaftaran').child($bookingId).child('status').val() === 'Diterima' && newData.isNumber())",
+          ".validate": "newData.isNumber()"
+        },
+        "completedAt": {
+          ".write": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && root.child('pendaftaran').child($bookingId).child('acceptedDeviceId').val() === auth.uid && root.child('pendaftaran').child($bookingId).child('status').val() === 'Dipanggil' && newData.isNumber())",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "admin_uploaded_photos": {
+      ".read": "auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true",
+      "$safeEmail": {
+        "$photoId": {
+          ".write": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && $safeEmail.matches(/^[A-Za-z0-9_-]{1,160}$/) && !data.exists() && newData.isString())",
+          ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/res[.]cloudinary[.]com\\/.+/) && newData.val().length <= 2048"
+        }
+      }
+    },
+    "testimonials": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "potw_winners": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true"
+    },
+    "homepage_photos": {
+      ".read": true,
+      ".write": "auth != null"
     }
   }
 }
