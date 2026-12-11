@@ -36,6 +36,11 @@ const CLOUDINARY_CONFIG = {
 const DB_ROOT = "wawancellcomp";
 const RTDB_TICKETS = `${DB_ROOT}/tickets`;
 const DEFAULT_CONTACT_EMAIL = "cs@wawancellcomp.my.id";
+const STORE_LOCATION = {
+  lat: 2.9689977,
+  lng: 99.6861369,
+  address: "Jln. Besar Sei Kamah II, Kec. Sei Dadap, Kab. Asahan, Sumatera Utara"
+};
 
 // Inisialisasi Firebase
 const firebaseApp = initializeApp(firebaseConfig);
@@ -182,8 +187,8 @@ let CATALOG_ITEMS = [
     categoryLabel: "Service PC/Laptop",
     brand: "Hardware",
     icon: "wrench",
-    name: "Perbaikan Hardware / Ganti LCD & Keyboard",
-    desc: "Pengecekan kerusakan menyeluruh dengan estimasi biaya transparan.",
+    name: "Jasa Ganti LCD / keyboard",
+    desc: "Jasa penggantian LCD atau keyboard laptop dengan pengecekan dan pemasangan.",
     price: 100000,
     unit: "mulai dari",
     active: true
@@ -207,8 +212,8 @@ let CATALOG_ITEMS = [
     brand: "Upgrade Cepat",
     icon: "hard-drive",
     name: "SSD 256GB (SATA / NVMe)",
-    desc: "Booting laptop hingga 5x lebih cepat. Gratis jasa pasang + cloning/instal.",
-    price: 365000,
+    desc: "SSD 256GB untuk upgrade penyimpanan dan performa laptop atau PC.",
+    price: 1000000,
     unit: "/ pcs",
     active: true
   },
@@ -219,8 +224,8 @@ let CATALOG_ITEMS = [
     brand: "Storage Besar",
     icon: "database",
     name: "HDD 1TB Internal / Eksternal",
-    desc: "Kapasitas lega untuk arsip foto, video, dan file kerja jangka panjang.",
-    price: 720000,
+    desc: "Penyimpanan 1TB untuk file kerja, foto, video, dan arsip.",
+    price: 900000,
     unit: "/ pcs",
     active: true
   },
@@ -230,9 +235,9 @@ let CATALOG_ITEMS = [
     categoryLabel: "Sparepart",
     brand: "Multitasking",
     icon: "memory-stick",
-    name: "RAM 8GB DDR4 Laptop / PC",
-    desc: "Lancar membuka banyak tab browser, desain, dan aplikasi kantor sekaligus.",
-    price: 340000,
+    name: "RAM 8GB",
+    desc: "Modul RAM 8GB untuk menambah kapasitas memori laptop atau PC.",
+    price: 350000,
     unit: "/ keping",
     active: true
   },
@@ -244,20 +249,20 @@ let CATALOG_ITEMS = [
     icon: "keyboard",
     name: "Logitech Wireless Keyboard & Mouse Combo",
     desc: "Paket Keyboard + Mouse nirkabel 2.4GHz original Logitech, plug & play.",
-    price: 265000,
+    price: 380000,
     unit: "/ set",
     active: true
   },
   {
     id: "sp-logitech-mouse",
     category: "sparepart",
-    categoryLabel: "Sparepart Wireless",
-    brand: "Logitech",
-    icon: "mouse",
-    name: "Logitech Wireless Mouse M170 / M185",
-    desc: "Desain ergonomis, respons presisi, daya tahan baterai hingga 12 bulan.",
-    price: 135000,
-    unit: "/ pcs",
+    categoryLabel: "Sparepart",
+    brand: "Rakit PC",
+    icon: "computer",
+    name: "Rakit PC",
+    desc: "Layanan rakit PC sesuai kebutuhan kerja, belajar, desain, dan gaming.",
+    price: 4500000,
+    unit: "/ unit",
     active: true
   },
   {
@@ -394,6 +399,25 @@ function migrateLegacyBundles(bundles) {
     return migration?.legacyTitle === bundle?.title
       ? { ...bundle, ...migration.replacement }
       : bundle;
+  });
+}
+
+const LEGACY_CATALOG_TITLES = {
+  "srv-diagnosa": "Perbaikan Hardware / Ganti LCD & Keyboard",
+  "sp-ssd-256": "SSD 256GB (SATA / NVMe)",
+  "sp-hdd-1tb": "HDD 1TB Internal / Eksternal",
+  "sp-ram-8gb": "RAM 8GB DDR4 Laptop / PC",
+  "sp-logitech-combo": "Logitech Wireless Keyboard & Mouse Combo",
+  "sp-logitech-mouse": "Logitech Wireless Mouse M170 / M185"
+};
+
+function migrateLegacyCatalog(items) {
+  const defaultsById = new Map(CATALOG_ITEMS.map((item) => [item.id, item]));
+  return items.map((item) => {
+    const replacement = defaultsById.get(item?.id);
+    return LEGACY_CATALOG_TITLES[item?.id] === item?.name && replacement
+      ? { ...item, ...replacement }
+      : item;
   });
 }
 
@@ -758,6 +782,20 @@ function escapeHTML(str = "") {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function haversineDistanceKm(origin, destination) {
+  const toRadians = (degrees) => degrees * Math.PI / 180;
+  const earthRadiusKm = 6371;
+  const latDifference = toRadians(destination.lat - origin.lat);
+  const lngDifference = toRadians(destination.lng - origin.lng);
+  const lat1 = toRadians(origin.lat);
+  const lat2 = toRadians(destination.lat);
+  const a =
+    Math.sin(latDifference / 2) * Math.sin(latDifference / 2) +
+    Math.cos(lat1) * Math.cos(lat2) *
+    Math.sin(lngDifference / 2) * Math.sin(lngDifference / 2);
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function generateTicketCode() {
@@ -1177,7 +1215,7 @@ async function syncLiveDataFromFirebase() {
       const rawCat = catSnap.val();
       const arr = Array.isArray(rawCat) ? rawCat : Object.values(rawCat);
       if (arr.length > 0) {
-        CATALOG_ITEMS = arr.filter((item) => item && item.active !== false);
+        CATALOG_ITEMS = migrateLegacyCatalog(arr).filter((item) => item && item.active !== false);
         renderCatalog(activeCatalogFilter);
       }
     }
@@ -1337,12 +1375,20 @@ function initHeroInteractive() {
 // ==========================================================================
 // 7. KATALOG, BUNDLING & TESTIMONI
 // ==========================================================================
-const SPAREPART_IMAGE_BY_ID = {
-  "sp-ssd-256": "assets/images/part-ssd.webp",
-  "sp-hdd-1tb": "assets/images/part-hdd.webp",
-  "sp-ram-8gb": "assets/images/part-ram.webp",
-  "sp-logitech-combo": "assets/images/part-keyboard.webp",
-  "sp-logitech-mouse": "assets/images/part-mouse.webp"
+const CATALOG_IMAGE_BY_ID = {
+  "srv-install": "assets/images/catalog-install.jpeg",
+  "srv-cleaning": "assets/images/catalog-cleaning.jpeg",
+  "srv-diagnosa": "assets/images/catalog-lcd-keyboard.jpeg",
+  "srv-recovery": "assets/images/catalog-recovery.jpeg",
+  "sp-ssd-256": "assets/images/catalog-ssd.jpeg",
+  "sp-hdd-1tb": "assets/images/catalog-hdd.jpeg",
+  "sp-ram-8gb": "assets/images/catalog-ram.jpeg",
+  "sp-logitech-combo": "assets/images/catalog-keyboard-mouse.jpeg",
+  "sp-logitech-mouse": "assets/images/catalog-pc-build.jpeg",
+  "prt-dokumen": "assets/images/catalog-print-documents.jpeg",
+  "prt-spanduk": "assets/images/catalog-print-banner.jpeg",
+  "prt-foto": "assets/images/catalog-print-photo.jpeg",
+  "prt-sertifikat": "assets/images/catalog-print-certificates.jpeg"
 };
 
 function renderCatalog(filter = "all") {
@@ -1365,8 +1411,8 @@ function renderCatalog(filter = "all") {
             <span class="catalog-brand-badge">${escapeHTML(item.brand)}</span>
           </div>
           ${
-            item.category === "sparepart"
-              ? `<img class="catalog-product-image" src="${SPAREPART_IMAGE_BY_ID[item.id] || "assets/images/part-ram.webp"}" alt="Foto ilustrasi produk komputer" width="640" height="427" loading="lazy" decoding="async" />`
+            CATALOG_IMAGE_BY_ID[item.id]
+              ? `<img class="catalog-product-image" src="${CATALOG_IMAGE_BY_ID[item.id]}" alt="${escapeHTML(item.name)}" width="640" height="427" loading="lazy" decoding="async" />`
               : `<div class="catalog-icon-box"><i data-lucide="${escapeHTML(item.icon || "box")}"></i></div>`
           }
           <h3 class="catalog-title">${escapeHTML(item.name)}</h3>
@@ -2049,6 +2095,17 @@ function closeCartDrawer(restoreFocus = true) {
 
 function openCheckoutModal() {
   closeCartDrawer(false);
+  const storeRadio = $('input[name="coDeliveryMethod"][value="store"]');
+  if (storeRadio) {
+    storeRadio.checked = true;
+    storeRadio.dispatchEvent(new Event("change"));
+  }
+  $("#coPickupLocation")?.classList.add("hidden");
+  $("#coPickupCost")?.classList.add("hidden");
+  $("#coPickupAddress").value = "";
+  $("#coPickupDistance")?.classList.add("hidden");
+  $("#coPickupMap")?.classList.add("hidden");
+  $("#coPickupMap").innerHTML = "";
   const summaryEl = $("#coOrderSummary");
   summaryEl.innerHTML = `
     ${cart
@@ -2074,6 +2131,79 @@ function openCheckoutModal() {
 
 function initCartAndCheckout() {
   renderCart();
+  let customerPickupLocation = null;
+  const deliveryRadios = $$('input[name="coDeliveryMethod"]');
+  const pickupLocationEl = $("#coPickupLocation");
+  const pickupAddressEl = $("#coPickupAddress");
+  const pickupDistanceEl = $("#coPickupDistance");
+  const pickupCostEl = $("#coPickupCost");
+  const pickupCostValueEl = $("#coPickupCostValue");
+  const pickupMapEl = $("#coPickupMap");
+  const updateCheckoutSummaryTotal = (shippingCost = 0) => {
+    const totalEl = $("#coOrderSummary .co-summary-total span:last-child");
+    if (totalEl) totalEl.textContent = formatRupiah(getCartTotal() + shippingCost);
+  };
+
+  const updatePickupDisplay = () => {
+    const method = $('input[name="coDeliveryMethod"]:checked')?.value || "store";
+    const isPickup = method === "pickup";
+    if (!isPickup) {
+      customerPickupLocation = null;
+      updateCheckoutSummaryTotal();
+      pickupDistanceEl?.classList.add("hidden");
+      pickupMapEl?.classList.add("hidden");
+      pickupMapEl.innerHTML = "";
+      const locationButton = $("#coUseLocationBtn");
+      if (locationButton) {
+        locationButton.disabled = false;
+        locationButton.innerHTML = '<i data-lucide="map-pin"></i> Gunakan Lokasi Saya';
+        refreshIcons();
+      }
+    }
+    pickupLocationEl?.classList.toggle("hidden", !isPickup);
+    pickupCostEl?.classList.toggle("hidden", !isPickup || !customerPickupLocation);
+  };
+
+  const updateCustomerPickupLocation = (latitude, longitude) => {
+    customerPickupLocation = { lat: Number(latitude), lng: Number(longitude) };
+    const distance = haversineDistanceKm(STORE_LOCATION, customerPickupLocation);
+    const roundedDistance = Math.max(1, Math.ceil(distance));
+    const shippingCost = roundedDistance * 2000;
+    pickupDistanceEl.textContent = `Perkiraan jarak: ${roundedDistance} km (jarak garis lurus)`;
+    pickupDistanceEl.classList.remove("hidden");
+    pickupCostValueEl.textContent = formatRupiah(shippingCost);
+    pickupCostEl.classList.remove("hidden");
+    updateCheckoutSummaryTotal(shippingCost);
+    pickupMapEl.classList.remove("hidden");
+    pickupMapEl.innerHTML = `<iframe title="Lokasi jemput pesanan" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${latitude},${longitude}&z=15&output=embed"></iframe>`;
+  };
+
+  deliveryRadios.forEach((radio) => radio.addEventListener("change", updatePickupDisplay));
+
+  $("#coUseLocationBtn")?.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showToast("Browser tidak mendukung lokasi. Isi alamat jemput secara manual.", "error");
+      return;
+    }
+    const button = $("#coUseLocationBtn");
+    button.disabled = true;
+    button.textContent = "Mengambil lokasi...";
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        updateCustomerPickupLocation(position.coords.latitude, position.coords.longitude);
+        button.disabled = false;
+        button.innerHTML = '<i data-lucide="map-pin"></i> Lokasi Tersimpan';
+        refreshIcons();
+      },
+      () => {
+        button.disabled = false;
+        button.innerHTML = '<i data-lucide="map-pin"></i> Gunakan Lokasi Saya';
+        refreshIcons();
+        showToast("Lokasi tidak dapat diambil. Aktifkan izin lokasi atau isi alamat jemput.", "error");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+    );
+  });
 
   $("#openCartBtn")?.addEventListener("click", openCartDrawer);
   $("#closeCartBtn")?.addEventListener("click", closeCartDrawer);
@@ -2086,7 +2216,8 @@ function initCartAndCheckout() {
 
     const name = $("#coName").value.trim();
     const phone = $("#coPhone").value.trim();
-    const delivery = $("#coDelivery").value.trim();
+    const deliveryMethod = $('input[name="coDeliveryMethod"]:checked')?.value || "store";
+    const pickupAddress = $("#coPickupAddress")?.value.trim() || "";
     const notes = $("#coNotes").value.trim() || "-";
 
     if (!isValidCustomerName(name)) {
@@ -2101,9 +2232,26 @@ function initCartAndCheckout() {
       return;
     }
 
-    if (!delivery) {
-      showToast("Mohon lengkapi metode pengambilan atau alamat pengiriman.", "error");
-      return;
+    let delivery = "Diantar ke toko";
+    let shippingCost = 0;
+    let distanceKm = 0;
+    let pickupCoordinates = null;
+
+    if (deliveryMethod === "pickup") {
+      if (!pickupAddress) {
+        showToast("Mohon isi alamat lokasi jemput.", "error");
+        $("#coPickupAddress")?.focus();
+        return;
+      }
+      if (!customerPickupLocation) {
+        showToast("Gunakan lokasi saya untuk menentukan titik jemput dan ongkir.", "error");
+        $("#coUseLocationBtn")?.focus();
+        return;
+      }
+      distanceKm = Math.max(1, Math.ceil(haversineDistanceKm(STORE_LOCATION, customerPickupLocation)));
+      shippingCost = distanceKm * 2000;
+      pickupCoordinates = customerPickupLocation;
+      delivery = `Jemput di lokasi saya - ${pickupAddress}`;
     }
 
     const submitBtn = $("#coSubmitBtn");
@@ -2125,12 +2273,19 @@ function initCartAndCheckout() {
       subject: itemsCopy.map((i) => `${i.name} (${i.qty}x)`).join(", "),
       category: "Checkout Katalog",
       delivery,
+      deliveryMethod,
+      pickupAddress: deliveryMethod === "pickup" ? pickupAddress : "",
+      pickupLatitude: pickupCoordinates?.lat || null,
+      pickupLongitude: pickupCoordinates?.lng || null,
+      pickupDistanceKm: distanceKm,
+      shippingCost,
       notes,
       items: itemsCopy,
-      total,
+      total: total + shippingCost,
+      subtotal: total,
       status: "Diterima",
       adminNote: "",
-      estimatedCost: formatRupiah(total),
+      estimatedCost: formatRupiah(total + shippingCost),
       createdAt: new Date().toISOString()
     };
 
@@ -2145,12 +2300,13 @@ function initCartAndCheckout() {
         `Kode Pesanan: *${ticketCode}*`,
         `Nama: ${name}`,
         `Pengambilan/Alamat: ${delivery}`,
+        shippingCost ? `Ongkir perkiraan: *${formatRupiah(shippingCost)}* (${distanceKm} km)` : "",
         `Catatan: ${notes}`,
         ``,
         `*Daftar Pesanan:*`,
         ...itemsCopy.map((i) => `- ${i.name} (${i.qty}×) = ${formatRupiah(i.price * i.qty)}`),
         ``,
-        `*Estimasi Total: ${formatRupiah(total)}*`
+        `*Estimasi Total: ${formatRupiah(total + shippingCost)}*`
       ];
 
       $("#coOrderCode").textContent = ticketCode;

@@ -73,7 +73,34 @@
         "$ticketId": {
           ".read": "(auth != null) || $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/)",
           ".write": "auth != null || (!data.exists() && newData.exists())",
-          ".validate": "auth != null || (newData.hasChildren(['ticketCode', 'orderKind', 'name', 'phone', 'phoneNormalized', 'status', 'createdAt']) && newData.child('ticketCode').isString() && newData.child('ticketCode').val() == $ticketId && newData.child('ticketCode').val().matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 120 && newData.child('phone').isString() && newData.child('phone').val().length >= 8 && newData.child('phone').val().length <= 25 && newData.child('status').val() == 'Diterima')"
+          ".validate": "auth != null || (newData.hasChildren(['ticketCode', 'orderKind', 'name', 'phone', 'phoneNormalized', 'status', 'createdAt']) && newData.child('ticketCode').isString() && newData.child('ticketCode').val() == $ticketId && newData.child('ticketCode').val().matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 120 && newData.child('phone').isString() && newData.child('phone').val().length >= 8 && newData.child('phone').val().length <= 25 && newData.child('status').val() == 'Diterima')",
+          "delivery": {
+            ".validate": "auth != null || (newData.isString() && newData.val().length <= 500)"
+          },
+          "deliveryMethod": {
+            ".validate": "auth != null || (newData.isString() && (newData.val() == 'store' || newData.val() == 'pickup'))"
+          },
+          "pickupAddress": {
+            ".validate": "auth != null || (newData.isString() && newData.val().length <= 300)"
+          },
+          "pickupLatitude": {
+            ".validate": "auth != null || newData.val() == null || newData.isNumber()"
+          },
+          "pickupLongitude": {
+            ".validate": "auth != null || newData.val() == null || newData.isNumber()"
+          },
+          "pickupDistanceKm": {
+            ".validate": "auth != null || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "shippingCost": {
+            ".validate": "auth != null || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "subtotal": {
+            ".validate": "auth != null || (newData.isNumber() && newData.val() >= 0)"
+          },
+          "total": {
+            ".validate": "auth != null || (newData.isNumber() && newData.val() >= 0)"
+          }
         }
       }
     },
