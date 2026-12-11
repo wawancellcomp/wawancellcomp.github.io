@@ -1706,6 +1706,93 @@ button {
   margin-bottom: 16px;
 }
 
+fieldset.form-group {
+  padding: 0;
+  border: 0;
+}
+
+.form-group legend {
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.delivery-options {
+  display: grid;
+  gap: 8px;
+}
+
+.delivery-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.64);
+  cursor: pointer;
+}
+
+.delivery-option:has(input:checked) {
+  border-color: var(--gold-dark);
+  background: rgba(201, 164, 92, 0.09);
+}
+
+.delivery-option input {
+  width: auto;
+  margin-top: 3px;
+  accent-color: var(--gold-dark);
+}
+
+.delivery-option span {
+  display: grid;
+  gap: 3px;
+}
+
+.delivery-option small {
+  color: var(--text-muted-dark);
+  line-height: 1.45;
+}
+
+.pickup-location-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.pickup-distance {
+  color: var(--text-muted-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pickup-map {
+  overflow: hidden;
+  height: 220px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--bg-ivory-soft);
+}
+
+.pickup-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.pickup-cost {
+  display: flex;
+  justify-content: space-between;
+  margin: -4px 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(201, 164, 92, 0.12);
+  color: var(--text-dark);
+}
+
 .form-group label {
   display: block;
   font-size: 0.82rem;

@@ -744,12 +744,12 @@
       catalog: [
         { id: "srv-install", category: "service", categoryLabel: "Service PC/Laptop", brand: "Bergaransi", icon: "laptop", name: "Instal Ulang OS & Aplikasi Kerja", desc: "Windows bersih, driver lengkap, Office, antivirus & optimasi performa.", price: 75000, unit: "/ unit", active: true },
         { id: "srv-cleaning", category: "service", categoryLabel: "Service PC/Laptop", brand: "Perawatan", icon: "fan", name: "Cleaning Cooling & Ganti Thermal Paste", desc: "Atasi laptop cepat panas, kipas berisik, dan penurunan performa.", price: 85000, unit: "/ unit", active: true },
-        { id: "srv-diagnosa", category: "service", categoryLabel: "Service PC/Laptop", brand: "Hardware", icon: "wrench", name: "Perbaikan Hardware / Ganti LCD & Keyboard", desc: "Pengecekan kerusakan menyeluruh dengan estimasi biaya transparan.", price: 100000, unit: "mulai dari", active: true },
-        { id: "sp-ssd-256", category: "sparepart", categoryLabel: "Sparepart", brand: "Upgrade Cepat", icon: "hard-drive", name: "SSD 256GB (SATA / NVMe)", desc: "Booting laptop hingga 5x lebih cepat. Gratis jasa pasang + cloning/instal.", price: 365000, unit: "/ pcs", active: true },
-        { id: "sp-hdd-1tb", category: "sparepart", categoryLabel: "Sparepart", brand: "Storage Besar", icon: "database", name: "HDD 1TB Internal / Eksternal", desc: "Kapasitas lega untuk arsip foto, video, dan file kerja jangka panjang.", price: 720000, unit: "/ pcs", active: true },
-        { id: "sp-ram-8gb", category: "sparepart", categoryLabel: "Sparepart", brand: "Multitasking", icon: "memory-stick", name: "RAM 8GB DDR4 Laptop / PC", desc: "Lancar membuka banyak tab browser, desain, dan aplikasi kantor sekaligus.", price: 340000, unit: "/ keping", active: true },
-        { id: "sp-logitech-combo", category: "sparepart", categoryLabel: "Sparepart Wireless", brand: "Logitech", icon: "keyboard", name: "Logitech Wireless Keyboard & Mouse Combo", desc: "Paket Keyboard + Mouse nirkabel 2.4GHz original Logitech, plug & play.", price: 265000, unit: "/ set", active: true },
-        { id: "sp-logitech-mouse", category: "sparepart", categoryLabel: "Sparepart Wireless", brand: "Logitech", icon: "mouse", name: "Logitech Wireless Mouse M170 / M185", desc: "Desain ergonomis, respons presisi, daya tahan baterai hingga 12 bulan.", price: 135000, unit: "/ pcs", active: true },
+        { id: "srv-diagnosa", category: "service", categoryLabel: "Service PC/Laptop", brand: "Hardware", icon: "wrench", name: "Jasa Ganti LCD / keyboard", desc: "Jasa penggantian LCD atau keyboard laptop dengan pengecekan dan pemasangan.", price: 100000, unit: "mulai dari", active: true },
+        { id: "sp-ssd-256", category: "sparepart", categoryLabel: "Sparepart", brand: "Upgrade Cepat", icon: "hard-drive", name: "SSD 256GB (SATA / NVMe)", desc: "SSD 256GB untuk upgrade penyimpanan dan performa laptop atau PC.", price: 1000000, unit: "/ pcs", active: true },
+        { id: "sp-hdd-1tb", category: "sparepart", categoryLabel: "Sparepart", brand: "Storage Besar", icon: "database", name: "HDD 1TB Internal / Eksternal", desc: "Penyimpanan 1TB untuk file kerja, foto, video, dan arsip.", price: 900000, unit: "/ pcs", active: true },
+        { id: "sp-ram-8gb", category: "sparepart", categoryLabel: "Sparepart", brand: "Multitasking", icon: "memory-stick", name: "RAM 8GB", desc: "Modul RAM 8GB untuk menambah kapasitas memori laptop atau PC.", price: 350000, unit: "/ keping", active: true },
+        { id: "sp-logitech-combo", category: "sparepart", categoryLabel: "Sparepart Wireless", brand: "Logitech", icon: "keyboard", name: "Logitech Wireless Keyboard & Mouse Combo", desc: "Paket Keyboard + Mouse nirkabel 2.4GHz original Logitech, plug & play.", price: 380000, unit: "/ set", active: true },
+        { id: "sp-logitech-mouse", category: "sparepart", categoryLabel: "Sparepart", brand: "Rakit PC", icon: "computer", name: "Rakit PC", desc: "Layanan rakit PC sesuai kebutuhan kerja, belajar, desain, dan gaming.", price: 4500000, unit: "/ unit", active: true },
         { id: "prt-dokumen", category: "percetakan", categoryLabel: "Percetakan", brand: "Cepat & Rapi", icon: "file-text", name: "Cetak Dokumen & Skripsi (Paket 50 Lbr)", desc: "Print HVS A4/F4 hitam-putih atau warna, hasil tajam + opsi jilid rapi.", price: 25000, unit: "/ paket", active: true },
         { id: "prt-spanduk", category: "percetakan", categoryLabel: "Percetakan", brand: "Outdoor", icon: "flag", name: "Cetak Spanduk Flexi High-Res", desc: "Bahan flexi kuat tahan cuaca lengkap dengan finishing mata ayam.", price: 30000, unit: "/ meter", active: true },
         { id: "prt-banner", category: "percetakan", categoryLabel: "Percetakan", brand: "Display Promo", icon: "panel-top", name: "Cetak Banner / X-Banner (60×160 cm)", desc: "Lengkap cetak resolusi tinggi + rangka penyangga siap pajang.", price: 95000, unit: "/ set", active: true },
@@ -785,6 +785,23 @@
         legacyTitles[bundle?.id] === bundle?.title && currentDefaults.has(bundle.id)
           ? { ...bundle, ...currentDefaults.get(bundle.id) }
           : bundle
+      );
+    }
+
+    function migrateLegacyCatalog(items) {
+      const currentDefaults = new Map(DEFAULT_DATA.catalog.map((item) => [item.id, item]));
+      const legacyTitles = {
+        "srv-diagnosa": "Perbaikan Hardware / Ganti LCD & Keyboard",
+        "sp-ssd-256": "SSD 256GB (SATA / NVMe)",
+        "sp-hdd-1tb": "HDD 1TB Internal / Eksternal",
+        "sp-ram-8gb": "RAM 8GB DDR4 Laptop / PC",
+        "sp-logitech-combo": "Logitech Wireless Keyboard & Mouse Combo",
+        "sp-logitech-mouse": "Logitech Wireless Mouse M170 / M185"
+      };
+      return items.map((item) =>
+        legacyTitles[item?.id] === item?.name && currentDefaults.has(item.id)
+          ? { ...item, ...currentDefaults.get(item.id) }
+          : item
       );
     }
 
@@ -902,7 +919,7 @@
         }
         if (catalogSnap.exists()) {
           const value = catalogSnap.val();
-          state.catalog = Array.isArray(value) ? value : Object.values(value);
+          state.catalog = migrateLegacyCatalog(Array.isArray(value) ? value : Object.values(value));
         }
         if (bundlesSnap.exists()) {
           const value = bundlesSnap.val();
@@ -1353,7 +1370,14 @@
             <div class="ticket-details">
               <div><span>Pelanggan &amp; WA</span><strong>${esc(t.name)} (${esc(t.phone)})</strong></div>
               <div><span>Layanan / Detail</span><strong>${esc(t.subject || t.category)}</strong></div>
-              <div><span>Jadwal / Pengiriman</span><strong>${esc(t.delivery || t.schedule || "-")}</strong></div>
+              <div><span>Jadwal / Pengiriman</span>
+                <strong>${esc(t.delivery || t.schedule || "-")}</strong>
+                ${t.deliveryMethod === "pickup" ? `
+                  ${t.pickupDistanceKm ? `<small>Jarak perkiraan: ${esc(t.pickupDistanceKm)} km</small><br />` : ""}
+                  ${t.shippingCost ? `<small>Ongkir: Rp ${Number(t.shippingCost).toLocaleString("id-ID")}</small><br />` : ""}
+                  ${t.pickupLatitude && t.pickupLongitude ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(t.pickupLatitude)},${encodeURIComponent(t.pickupLongitude)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="margin-top:8px;">Buka Lokasi di Maps</a>` : ""}
+                ` : ""}
+              </div>
             </div>
 
             <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">
