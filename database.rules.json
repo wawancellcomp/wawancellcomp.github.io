@@ -47,96 +47,33 @@
       }
     },
     "wawancellcomp": {
-      ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
       "config": {
         ".read": true,
-        ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'"
+        ".write": "auth != null"
       },
       "catalog": {
         ".read": true,
-        ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'"
+        ".write": "auth != null"
       },
       "bundles": {
         ".read": true,
-        ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'"
+        ".write": "auth != null"
       },
       "testimonials": {
         ".read": true,
-        ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'"
+        ".write": "auth != null"
       },
       "faq": {
         ".read": true,
-        ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'"
+        ".write": "auth != null"
       },
       "tickets": {
-        ".read": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
-        ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
-        ".indexOn": [
-          "createdAt",
-          "status",
-          "phoneNormalized"
-        ],
+        ".read": "auth != null || (query.orderByChild == 'phoneNormalized' && query.equalTo != null && query.equalTo.length >= 9)",
+        ".indexOn": ["createdAt", "status", "phoneNormalized"],
         "$ticketId": {
-          ".read": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/)",
-          ".write": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (!data.exists() && newData.exists() && $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/))",
-          ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.hasChildren(['ticketCode', 'orderKind', 'name', 'phone', 'phoneNormalized', 'subject', 'category', 'notes', 'status', 'adminNote', 'estimatedCost', 'createdAt']) && newData.child('ticketCode').val() == $ticketId && newData.child('status').val() == 'Diterima' && newData.child('adminNote').val() == '')",
-          "ticketCode": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val() == $ticketId)"
-          },
-          "orderKind": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 60)"
-          },
-          "name": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length >= 2 && newData.val().length <= 100)"
-          },
-          "phone": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().matches(/^((\\+?62)[ -]?)?0?8[1-9][0-9 ()-]{7,15}$/))"
-          },
-          "phoneNormalized": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().matches(/^(0?8[1-9][0-9]{7,10}|628[1-9][0-9]{7,10})$/))"
-          },
-          "subject": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 500)"
-          },
-          "category": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 100)"
-          },
-          "schedule": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && (newData.val() == '-' || newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)))"
-          },
-          "notes": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 3000)"
-          },
-          "attachmentUrl": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && (newData.val() == '' || newData.val().matches(/^https:\\/\\/res\\.cloudinary\\.com\\/[^/]+\\/.+$/)))"
-          },
-          "attachmentName": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 255)"
-          },
-          "status": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val() == 'Diterima')"
-          },
-          "adminNote": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val() == '')"
-          },
-          "estimatedCost": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 40)"
-          },
-          "createdAt": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 40)"
-          },
-          "delivery": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val().length <= 500)"
-          },
-          "items": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || newData.isList()"
-          },
-          "total": {
-            ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isNumber() && newData.val() >= 0)"
-          },
-          "$other": {
-            ".validate": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'"
-          }
+          ".read": "(auth != null) || $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/)",
+          ".write": "auth != null || (!data.exists() && newData.exists())",
+          ".validate": "auth != null || (newData.hasChildren(['ticketCode', 'orderKind', 'name', 'phone', 'phoneNormalized', 'status', 'createdAt']) && newData.child('ticketCode').isString() && newData.child('ticketCode').val() == $ticketId && newData.child('ticketCode').val().matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 120 && newData.child('phone').isString() && newData.child('phone').val().length >= 8 && newData.child('phone').val().length <= 25 && newData.child('status').val() == 'Diterima')"
         }
       }
     },
@@ -148,9 +85,7 @@
       },
       "sessions": {
         ".read": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (query.orderByChild === 'id' && query.equalTo != null && query.limitToFirst === 1)",
-        ".indexOn": [
-          "id"
-        ],
+        ".indexOn": ["id"],
         "$sessionKey": {
           ".write": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && !data.exists() && newData.exists())",
           ".validate": "newData.hasChildren(['id', 'createdAt', 'eventName', 'mode', 'dataUrl']) && newData.child('id').isString() && newData.child('id').val().matches(/^sess_[0-9]{10,}$/) && newData.child('createdAt').isString() && newData.child('createdAt').val().length <= 40 && newData.child('eventName').isString() && newData.child('eventName').val().length <= 120 && newData.child('mode').isString() && (newData.child('mode').val() === 'photo' || newData.child('mode').val() === 'gif' || newData.child('mode').val() === 'slowmo' || newData.child('mode').val() === 'video') && newData.child('dataUrl').isString() && newData.child('dataUrl').val().matches(/^data:image\\/(jpeg|png|webp);base64,/) && newData.child('dataUrl').val().length <= 5000000"
@@ -160,9 +95,7 @@
     "pendaftaran": {
       ".read": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && query.orderByChild === 'acceptedDeviceId' && query.equalTo === auth.uid)",
       ".write": "auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true",
-      ".indexOn": [
-        "acceptedDeviceId"
-      ],
+      ".indexOn": ["acceptedDeviceId"],
       "$bookingId": {
         ".read": "(auth != null && auth.token.email === 'admin@wawancellcomp.my.id' && auth.token.email_verified === true) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/photobooth/devices').child(auth.uid).child('status').val() === 'approved' && data.child('acceptedDeviceId').val() === auth.uid)",
         "status": {
