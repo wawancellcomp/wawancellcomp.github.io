@@ -525,7 +525,7 @@
             <span class="b-num">02</span>
             <div>
               <strong>Dapatkan Kode Tiket Real-Time</strong>
-              <p>Simpan kode <code>WWN-XXXXXX</code> untuk memantau status pengerjaan kapan saja.</p>
+              <p>Simpan kode singkat, misalnya <code>A1234</code>, untuk memantau status pengerjaan kapan saja.</p>
             </div>
           </div>
           <div class="b-step">
@@ -611,7 +611,7 @@
           <div class="success-icon"><i data-lucide="check-circle"></i></div>
           <h3>Permintaan Berhasil Terdaftar!</h3>
           <p>Simpan kode tiket di bawah ini untuk memantau status pengerjaan di menu <strong>Lacak Order</strong>.</p>
-          <div class="ticket-code-box" id="bkGeneratedCode">WWN-000000</div>
+          <div class="ticket-code-box" id="bkGeneratedCode">A0000</div>
           <div class="success-actions">
             <a href="#" target="_blank" rel="noopener" class="btn btn-gold" id="bkWaConfirmBtn">
               <i data-lucide="message-circle"></i> Konfirmasi ke WhatsApp
@@ -784,7 +784,7 @@
 
       <form id="trackForm" class="track-form">
         <label class="visually-hidden" for="trackInput">Kode tiket</label>
-        <input type="text" id="trackInput" placeholder="Masukkan Kode Tiket (contoh: WWN-482910)" autocomplete="off" required />
+        <input type="text" id="trackInput" placeholder="Masukkan Kode Tiket (contoh: A1234)" autocomplete="off" required />
         <button type="submit" class="btn btn-gold">Lacak</button>
       </form>
 
@@ -865,7 +865,7 @@
         <div class="success-icon"><i data-lucide="check-circle"></i></div>
         <h3>Pesanan Berhasil Disimpan!</h3>
         <p>Gunakan kode ini untuk memantau status pesanan Anda:</p>
-        <div class="ticket-code-box" id="coOrderCode">WWN-000000</div>
+        <div class="ticket-code-box" id="coOrderCode">A0000</div>
         <a href="#" target="_blank" rel="noopener" class="btn btn-gold btn-block" id="coWaLink">
           <i data-lucide="message-circle"></i> Lanjut Konfirmasi via WhatsApp
         </a>
@@ -893,6 +893,25 @@
         <button type="button" class="btn btn-gold btn-block hidden" id="acceptBundleDiscountBtn">
           Pilih Paket Ini
         </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="bundleDiscountReminderModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="bundleDiscountReminderTitle">
+    <div class="modal-box modal-discount" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">PROMO BULAN INI</span>
+          <h3 id="bundleDiscountReminderTitle">Voucher bulan ini segera berakhir!</h3>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="bundleDiscountReminderModal" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <p class="bundle-reminder-message" id="bundleDiscountReminderMessage"></p>
+      <div class="bundle-reminder-actions">
+        <button type="button" class="btn btn-gold btn-block" id="reclaimBundleDiscountBtn">Ambil Diskon Sekarang</button>
+        <button type="button" class="btn btn-outline-dark btn-block" data-close-modal="bundleDiscountReminderModal">Nanti saja</button>
       </div>
     </div>
   </div>

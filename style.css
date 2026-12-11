@@ -2297,6 +2297,21 @@ button {
   gap: 18px;
 }
 
+.bundle-reminder-message {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid rgba(201, 164, 92, 0.38);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(248, 230, 160, 0.35), rgba(255, 255, 255, 0.8));
+  color: var(--text-dark);
+  line-height: 1.65;
+}
+
+.bundle-reminder-actions {
+  display: grid;
+  gap: 10px;
+}
+
 .bundle-discount-status {
   display: flex;
   align-items: center;
@@ -2320,45 +2335,121 @@ button {
 }
 
 .bundle-discount-offer h4 {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
   font-size: 1.15rem;
 }
 
-.bundle-discount-offer > p {
-  margin-bottom: 14px;
-  color: var(--text-muted-dark);
+.discount-voucher {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 246, 202, 0.9);
+  border-radius: 12px;
+  background: linear-gradient(120deg, #9a6416 0%, #f8e6a0 18%, #d2a443 38%, #fff2bd 55%, #c28a24 77%, #f1d77e 100%);
+  box-shadow: 0 8px 24px rgba(185, 133, 34, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #382407;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.discount-voucher::after {
+  position: absolute;
+  z-index: -1;
+  top: -50%;
+  bottom: -50%;
+  left: -35%;
+  width: 24%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+  content: "";
+  transform: skewX(-20deg);
+  animation: voucher-shimmer 2.8s ease-in-out infinite;
+}
+
+.discount-voucher strong {
+  font-size: clamp(1.35rem, 5vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.discount-voucher-spark {
+  color: #fff9dc;
+  font-size: 1.25rem;
+  text-shadow: 0 1px 5px rgba(109, 67, 8, 0.6);
+  animation: voucher-twinkle 1.4s ease-in-out infinite alternate;
+}
+
+.discount-voucher-spark:last-child {
+  animation-delay: 0.7s;
+}
+
+@keyframes voucher-shimmer {
+  0%, 35% { left: -35%; }
+  75%, 100% { left: 115%; }
+}
+
+@keyframes voucher-twinkle {
+  from { opacity: 0.55; transform: scale(0.8) rotate(-12deg); }
+  to { opacity: 1; transform: scale(1.15) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discount-voucher::after,
+  .discount-voucher-spark {
+    animation: none;
+  }
 }
 
 .discount-price-list {
   display: grid;
-  gap: 10px;
-  margin: 0 0 14px;
+  gap: 0;
+  margin: 0 0 16px;
 }
 
 .discount-price-list > div {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
-  padding-bottom: 8px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--border-light);
 }
 
 .discount-price-list dt {
   color: var(--text-muted-dark);
+  font-size: 0.92rem;
 }
 
 .discount-price-list dd {
   margin: 0;
   text-align: right;
+  white-space: nowrap;
+}
+
+.discount-price-list dd s {
+  color: var(--text-muted-dark);
+  font-size: 1rem;
 }
 
 .discount-price-list dd strong {
   color: var(--text-dark);
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.discount-price-list .discount-price-current {
+  border-bottom: 0;
 }
 
 .bundle-discount-offer .discount-terms {
   margin-bottom: 0;
+  color: var(--text-muted-dark);
   font-size: 0.86rem;
 }
 

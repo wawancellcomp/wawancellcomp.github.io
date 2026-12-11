@@ -9,9 +9,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getDatabase,
   ref,
-  set,
   get,
-  child
+  child,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // ==========================================================================
@@ -369,7 +369,9 @@ let BUNDLES = [
 ];
 
 let activeDiscountBundle = null;
+let activeDiscountTrigger = null;
 let bundleDiscountRequestId = 0;
+let pendingBundleDiscountReminder = null;
 
 const LEGACY_BUNDLE_REPLACEMENTS = {
   "bnd-ngebut": {
@@ -435,7 +437,7 @@ let FAQ_DATA = [
   },
   {
     q: "Bagaimana cara mengecek status servis atau pesanan cetak saya?",
-    a: "Setelah mengirim form atau checkout, Anda akan menerima kode tiket (contoh: WWN-482910). Klik tombol 'Lacak Order' di bagian atas website dan masukkan kode tiket Anda."
+    a: "Setelah mengirim form atau checkout, Anda akan menerima kode tiket singkat (contoh: A1234). Klik tombol 'Lacak Order' di bagian atas website dan masukkan kode tiket Anda."
   }
 ];
 
@@ -759,8 +761,24 @@ function escapeHTML(str = "") {
 }
 
 function generateTicketCode() {
-  const randomDigits = Math.floor(100000 + Math.random() * 900000);
-  return `WWN-${randomDigits}`;
+  const letter = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+  const digits = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+  return `${letter}${digits}`;
+}
+
+async function saveTicket(payload) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const ticketCode = generateTicketCode();
+    const result = await runTransaction(
+      ref(db, `${RTDB_TICKETS}/${ticketCode}`),
+      (existingTicket) => existingTicket === null
+        ? { ...payload, ticketCode }
+        : undefined,
+      { applyLocally: false }
+    );
+    if (result.committed) return result.snapshot.val();
+  }
+  throw new Error("Unable to reserve a unique ticket code after 5 attempts.");
 }
 
 function normalizePhone(phone) {
@@ -838,9 +856,24 @@ function closeAccessibleModal(id, restoreFocus = true) {
   const modal = $(`#${id}`);
   const focusScope = modal?.querySelector(".modal-box");
   if (!modal || !focusScope) return;
+  const shouldShowBundleReminder = id === "bundleDiscountModal" && activeDiscountBundle;
+  if (id === "bundleDiscountModal") {
+    if (shouldShowBundleReminder) {
+      pendingBundleDiscountReminder = {
+        bundle: activeDiscountBundle,
+        trigger: activeDiscountTrigger
+      };
+    }
+    activeDiscountBundle = null;
+    activeDiscountTrigger = null;
+    bundleDiscountRequestId += 1;
+  } else if (id === "bundleDiscountReminderModal") {
+    pendingBundleDiscountReminder = null;
+  }
   modal.classList.add("hidden");
   modal.setAttribute("aria-hidden", "true");
   releaseFocusTrap(focusScope, restoreFocus);
+  if (shouldShowBundleReminder) showBundleDiscountReminder();
 }
 
 function initKeyboardAccessibility() {
@@ -1413,6 +1446,8 @@ function renderBundles() {
 function requestBundleDiscount(bundle, trigger) {
   const requestId = ++bundleDiscountRequestId;
   activeDiscountBundle = bundle;
+  activeDiscountTrigger = trigger;
+  pendingBundleDiscountReminder = null;
   const status = $("#bundleDiscountStatus");
   const offer = $("#bundleDiscountOffer");
   const acceptButton = $("#acceptBundleDiscountBtn");
@@ -1434,16 +1469,18 @@ function requestBundleDiscount(bundle, trigger) {
     const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date());
     const basePrice = Number(bundle.oldPrice || bundle.price);
     const discountedPrice = Math.round(basePrice * 0.8);
-    const minimumDeposit = Math.ceil(discountedPrice * 0.5);
 
     status.classList.add("hidden");
     offer.innerHTML = `
-      <h4><span>${escapeHTML(bundle.title)}</span> — <span>${escapeHTML(month)}</span></h4>
-      <p><span>Diskon</span> 20% <span>untuk bulan</span> ${escapeHTML(month)}.</p>
+      <h4>${escapeHTML(bundle.title)}</h4>
+      <div class="discount-voucher">
+        <span class="discount-voucher-spark" aria-hidden="true">✦</span>
+        <strong>${escapeHTML(month)} 20%</strong>
+        <span class="discount-voucher-spark" aria-hidden="true">✦</span>
+      </div>
       <dl class="discount-price-list">
-        <div><dt>Harga awal</dt><dd><strong>${formatRupiah(basePrice)}</strong></dd></div>
-        <div><dt>Harga setelah diskon</dt><dd><strong>${formatRupiah(discountedPrice)}</strong></dd></div>
-        <div><dt>DP minimal (50%)</dt><dd><strong>${formatRupiah(minimumDeposit)}</strong></dd></div>
+        <div><dt>Harga awal</dt><dd><s>${formatRupiah(basePrice)}</s></dd></div>
+        <div class="discount-price-current"><dt>Harga diskon</dt><dd><strong>${formatRupiah(discountedPrice)}</strong></dd></div>
       </dl>
       <p class="discount-terms">Diskon berlaku dengan pembayaran DP minimal 50% dari harga setelah diskon.</p>
     `;
@@ -1457,6 +1494,18 @@ function requestBundleDiscount(bundle, trigger) {
   }, 650);
 }
 
+function showBundleDiscountReminder() {
+  const message = $("#bundleDiscountReminderMessage");
+  if (!message || !pendingBundleDiscountReminder) return;
+
+  const locale = document.documentElement.lang === "en" ? "en-US" : "id-ID";
+  const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date());
+  message.textContent = locale === "en-US"
+    ? `Your ${month} 20% voucher is available only through the end of this month. Choose your bundle now before the offer changes!`
+    : `Voucher diskon 20% ${month} ini hanya berlaku sampai akhir bulan. Ambil paket sekarang sebelum promonya berganti!`;
+  openAccessibleModal("bundleDiscountReminderModal", null, "#reclaimBundleDiscountBtn");
+}
+
 function initBundleDiscountModal() {
   $("#acceptBundleDiscountBtn")?.addEventListener("click", (event) => {
     const button = event.currentTarget;
@@ -1465,10 +1514,18 @@ function initBundleDiscountModal() {
     if (!bundle || !Number.isFinite(price)) return;
 
     activeDiscountBundle = null;
+    activeDiscountTrigger = null;
     bundleDiscountRequestId += 1;
     closeAccessibleModal("bundleDiscountModal");
     addToCart({ id: bundle.id, name: bundle.title, price });
     openCartDrawer();
+  });
+
+  $("#reclaimBundleDiscountBtn")?.addEventListener("click", () => {
+    const pending = pendingBundleDiscountReminder;
+    pendingBundleDiscountReminder = null;
+    closeAccessibleModal("bundleDiscountReminderModal");
+    if (pending) requestBundleDiscount(pending.bundle, pending.trigger);
   });
 }
 
@@ -1816,9 +1873,7 @@ function initBookingForm() {
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<span>Menyimpan ke sistem...</span>`;
 
-    const ticketCode = generateTicketCode();
     const payload = {
-      ticketCode,
       orderKind: type === "percetakan" ? "Percetakan" : "Service PC/Laptop",
       name,
       phone,
@@ -1836,8 +1891,9 @@ function initBookingForm() {
     };
 
     try {
-      await set(ref(db, `${RTDB_TICKETS}/${ticketCode}`), payload);
-      saveLocalTicketBackup(payload);
+      const savedPayload = await saveTicket(payload);
+      const ticketCode = savedPayload.ticketCode;
+      saveLocalTicketBackup(savedPayload);
 
       $("#bkGeneratedCode").textContent = ticketCode;
       const waMsg = [
@@ -2054,7 +2110,6 @@ function initCartAndCheckout() {
     submitBtn.disabled = true;
     submitBtn.textContent = "Memproses Pesanan...";
 
-    const ticketCode = generateTicketCode();
     const total = getCartTotal();
     const itemsCopy = cart.map((i) => ({
       name: i.name,
@@ -2063,7 +2118,6 @@ function initCartAndCheckout() {
     }));
 
     const payload = {
-      ticketCode,
       orderKind: "Order Katalog / Sparepart",
       name,
       phone,
@@ -2081,8 +2135,9 @@ function initCartAndCheckout() {
     };
 
     try {
-      await set(ref(db, `${RTDB_TICKETS}/${ticketCode}`), payload);
-      saveLocalTicketBackup(payload);
+      const savedPayload = await saveTicket(payload);
+      const ticketCode = savedPayload.ticketCode;
+      saveLocalTicketBackup(savedPayload);
 
       const waLines = [
         `Halo ${SITE_CONFIG.brandName}, saya telah melakukan *Checkout Pesanan* di wawancellcomp.my.id.`,
@@ -2130,7 +2185,7 @@ function getStatusBadgeClass(status = "") {
 function renderTrackCards(records) {
   const resultEl = $("#trackResult");
   if (!records || records.length === 0) {
-    resultEl.innerHTML = `<p class="track-placeholder">Data tidak ditemukan. Masukkan <strong>Kode Tiket</strong> Anda secara lengkap (contoh: <strong>WWN-482910</strong>).</p>`;
+    resultEl.innerHTML = `<p class="track-placeholder">Data tidak ditemukan. Masukkan <strong>Kode Tiket</strong> Anda secara lengkap (contoh: <strong>A1234</strong>).</p>`;
     return;
   }
 
@@ -2178,7 +2233,7 @@ function renderTrackCards(records) {
 
 function initTrackModal() {
   const openTrack = () => {
-    $("#trackInput").placeholder = "Masukkan Kode Tiket (contoh: WWN-482910)";
+    $("#trackInput").placeholder = "Masukkan Kode Tiket (contoh: A1234)";
     openAccessibleModal("trackModal", document.activeElement, "#trackInput");
   };
 
@@ -2205,11 +2260,12 @@ function initTrackModal() {
     const resultEl = $("#trackResult");
     resultEl.innerHTML = `<p class="track-placeholder">Mencari tiket di server ${escapeHTML(SITE_CONFIG.brandName)}...</p>`;
 
-    // Normalisasi otomatis jika pengguna hanya mengetik 6 digit angka (mis. 482910 -> WWN-482910)
+    // Keep legacy ticket codes trackable while accepting compact letter-and-digit codes.
     let normalizedCode = rawQuery.toUpperCase();
     if (/^[0-9]{6}$/.test(normalizedCode)) {
       normalizedCode = `WWN-${normalizedCode}`;
     }
+    normalizedCode = normalizedCode.replace(/^([A-Z])[- ]?([0-9]{4})$/, "$1$2");
 
     const phoneQuery = normalizePhone(rawQuery);
 
@@ -2217,7 +2273,7 @@ function initTrackModal() {
       const dbRef = ref(db);
 
       // Lookup langsung per-tiket (bekerja 100% aman dengan Production Rules tanpa expose list pelanggan)
-      if (/^WWN-[0-9]{6}$/.test(normalizedCode)) {
+      if (/^(?:[A-Z][0-9]{4}|WWN-[0-9]{6})$/.test(normalizedCode)) {
         const snap = await get(child(dbRef, `${RTDB_TICKETS}/${normalizedCode}`));
         if (snap.exists()) {
           renderTrackCards([snap.val()]);
@@ -2251,7 +2307,7 @@ function initTrackModal() {
         return;
       }
 
-      resultEl.innerHTML = `<p class="track-placeholder">Demi privasi data pelanggan, silakan masukkan <strong>Kode Tiket</strong> lengkap (contoh: <strong>WWN-482910</strong>) untuk melacak status secara real-time.</p>`;
+      resultEl.innerHTML = `<p class="track-placeholder">Demi privasi data pelanggan, silakan masukkan <strong>Kode Tiket</strong> lengkap (contoh: <strong>A1234</strong>) untuk melacak status secara real-time.</p>`;
     } catch (err) {
       console.error("Track Firebase error:", err);
       resultEl.innerHTML = `<p class="track-placeholder">Gagal mengakses database. Pastikan koneksi internet aktif dan Kode Tiket sudah benar.</p>`;
