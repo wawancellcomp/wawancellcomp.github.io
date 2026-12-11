@@ -28,8 +28,8 @@
         ".read": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
         ".write": "auth != null && auth.token.email == 'wawancellcomp@gmail.com'",
         "$ticketId": {
-          ".read": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || $ticketId.matches(/^WWN-[0-9]{6}$/)",
-          ".write": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (!data.exists() && newData.exists() && $ticketId.matches(/^WWN-[0-9]{6}$/))",
+          ".read": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/)",
+          ".write": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (!data.exists() && newData.exists() && $ticketId.matches(/^([A-Z][0-9]{4}|WWN-[0-9]{6})$/))",
           ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.hasChildren(['ticketCode', 'orderKind', 'name', 'phone', 'phoneNormalized', 'subject', 'category', 'notes', 'status', 'adminNote', 'estimatedCost', 'createdAt']) && newData.child('ticketCode').val() == $ticketId && newData.child('status').val() == 'Diterima' && newData.child('adminNote').val() == '')",
           "ticketCode": {
             ".validate": "(auth != null && auth.token.email == 'wawancellcomp@gmail.com') || (newData.isString() && newData.val() == $ticketId)"
